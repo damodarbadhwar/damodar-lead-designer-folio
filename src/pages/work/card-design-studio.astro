@@ -1,0 +1,186 @@
+---
+/**
+ * Case study — Modernizing Card Design Studio.
+ * Follows the exact layout container model, spacing rhythm, and components
+ * from smart-start-banking.astro.
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Nav from "../../components/Nav.astro";
+import FadeIn from "../../components/FadeIn.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import TextBlock from "../../components/TextBlock.astro";
+import MetaData from "../../components/MetaData.astro";
+
+// — Page meta —
+const summary = [
+  { label: "ROLE", value: "Lead designer" },
+  { label: "TIMELINE", value: "Jun 25 – Aug 25" }, // Update end month if needed
+  { label: "PLATFORM", value: "iOS & Android" },
+];
+
+// — Previous experience screens —
+const previousExperience = [
+  {
+    img: "/case-studies/card-design-studio/prev-experience-1.png",
+    caption: "Landing",
+  },
+  {
+    img: "/case-studies/card-design-studio/prev-experience-2.png",
+    caption: "Upload own image / Gallery",
+  },
+  {
+    img: "/case-studies/card-design-studio/prev-experience-3.png",
+    caption: "Uploading image & Adjust",
+  },
+  {
+    img: "/case-studies/card-design-studio/prev-experience-4.png",
+    caption: "Preview & Review",
+  },
+];
+
+// — Card listing page explorations —
+const listingExplorations = [
+  {
+    img: "/case-studies/card-design-studio/listing-1.png",
+    caption: "Exploration 1",
+  },
+  {
+    img: "/case-studies/card-design-studio/listing-2.png",
+    caption: "Exploration 2",
+  },
+  {
+    img: "/case-studies/card-design-studio/listing-3.png",
+    caption: "Exploration 3",
+  },
+];
+
+// — End-to-end journey steps —
+const journeySteps = [
+  {
+    img: "/case-studies/card-design-studio/Manage-tab.png",
+    label: "1. Entry",
+  },
+  {
+    img: "/case-studies/card-design-studio/Card-listing.png",
+    label: "2. Select card",
+  },
+  {
+    img: "/case-studies/card-design-studio/Customize.png",
+    label: "3. Customize your card",
+  },
+  {
+    img: "/case-studies/card-design-studio/Preview.png",
+    label: "4. Preview",
+  },
+  {
+    img: "/case-studies/card-design-studio/Success.png",
+    label: "5. Success",
+  },
+];
+
+// — Success metrics —
+const successMetrics = [
+  {
+    label: "Adoption target",
+    value: "1 million+ cards",
+    note: "customized on mobile within the first year of launch",
+  },
+  {
+    label: "Engagement & Revenue lift",
+    value: "Min 20bps",
+    note: "resulting in ~$3M additional annual interchange revenue",
+  },
+];
+---
+
+<BaseLayout
+  title="Modernizing Card Design Studio — Damodar Badhwar"
+  description="Bringing Wells Fargo's card personalization experience to mobile for iOS and Android."
+>
+  <!-- Top container: 24px above nav, then nav, then 56px gap before title -->
+  <div class="mx-auto w-full max-w-[1400px] px-4 pt-6 md:px-[60px]">
+    <Nav />
+  </div>
+
+  <article>
+    <!-- 1280px container for narrative & standard sections -->
+    <div class="mx-auto w-full max-w-[1280px]">
+      <!-- ─────────── Title (pb 56) ─────────── -->
+      <FadeIn>
+        <header class="px-4 pt-14 pb-14 md:px-[60px]">
+          <h1
+            class="block w-full font-serif font-medium text-ink-3 leading-[1.2] text-[32px] tracking-[-0.64px] md:text-[56px] md:tracking-[-1.12px]"
+          >
+            Modernizing Card Design Studio
+          </h1>
+        </header>
+      </FadeIn>
+
+      <!-- ─────────── Summary metadata (pb 56) ─────────── -->
+      <FadeIn delay={80}>
+        <section class="px-4 pb-14 md:px-[60px]">
+          <div class="flex flex-wrap gap-x-8 gap-y-5 md:gap-x-16">
+            {summary.map((item) => (
+              <MetaData label={item.label} value={item.value} />
+            ))}
+          </div>
+        </section>
+      </FadeIn>
+
+      <!-- ─────────── Hero image (pb 56) ─────────── -->
+      <FadeIn delay={120}>
+        <section class="px-4 pb-14 md:px-[60px]">
+          <div class="overflow-hidden rounded-2xl bg-grey-200 aspect-[1160/434]">
+            <img
+              src="/case-studies/card-design-studio/hero.png"
+              alt="Modernizing Card Design Studio case study cover"
+              class="h-full w-full object-cover"
+              loading="eager"
+            />
+          </div>
+        </section>
+      </FadeIn>
+
+      <!-- ─────────── About (pb 72) ─────────── -->
+      <FadeIn>
+        <section class="px-4 pb-[72px] md:px-[60px]">
+          <div class="flex flex-col gap-3 md:flex-row md:gap-8 md:items-start">
+            <div class="md:w-[280px] md:shrink-0">
+              <TextBlock variant="section-title">About</TextBlock>
+            </div>
+            <div class="md:flex-1 flex flex-col gap-6">
+              <TextBlock variant="body-lg">
+                A feature that lets users personalize the look of their debit and credit cards. They can either put their personal photo or choose a photo from Wells Fargo library. This feature is already live since 2013.
+              </TextBlock>
+              <div class="overflow-hidden rounded-2xl bg-grey-200 border border-divider">
+                <img
+                  src="/case-studies/card-design-studio/about-cds.gif"
+                  alt="First fold of the Card Design Studio landing page"
+                  class="block h-auto w-full"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+      </FadeIn>
+
+      <!-- ─────────── What's the problem (pb 72) ─────────── -->
+      <FadeIn>
+        <section class="px-4 pb-[72px] md:px-[60px]">
+          <div class="flex flex-col gap-3 md:flex-row md:gap-8 md:items-start">
+            <div class="md:w-[280px] md:shrink-0">
+              <TextBlock variant="section-title">What’s the problem</TextBlock>
+            </div>
+            <div class="md:flex-1">
+              <TextBlock variant="body-lg">
+                Card Design Studio was only available on desktop and &gt;60% users prefers to use mobile for banking with Wells Fargo.
+              </TextBlock>
+            </div>
+          </div>
+        </section>
+      </FadeIn>
+
+      <!-- ─────────── Previous experience (pb 72) ─────────── -->
+      <FadeIn>
+        <section class="px-
