@@ -14,7 +14,7 @@ Drop these into `public/` exactly with these filenames. The site is wired up —
 | File | Path | Recommended export |
 |---|---|---|
 | Smart start banking | `public/projects/smart-start-banking.jpg` | JPG @ 1224×712, aspect 612:356 |
-| Modernizing Card Design Studio | `public/projects/card-design-studio.png` | PNG @ 1224×712, aspect 612:356 |
+| Modernizing Card Design Studio | `public/projects/card-design-studio.jpg` | JPG @ 1224×712, aspect 612:356 |
 
 ## Article thumbnails
 
