@@ -189,21 +189,14 @@ const successMetrics = [
           <div class="flex flex-col gap-10">
             <TextBlock variant="section-title" as="h3">Previous experience</TextBlock>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="flex flex-col gap-0 w-full">
               {previousExperience.map((item) => (
-                <div class="flex flex-col gap-3">
-                  <div class="overflow-hidden rounded-2xl bg-surface-2 border border-divider">
-                    <img
-                      src={item.img}
-                      alt={item.caption}
-                      class="block h-auto w-full object-contain"
-                      loading="lazy"
-                    />
-                  </div>
-                  <p class="text-[12px] leading-[1.5] text-[#5a5a5a] text-center">
-                    {item.caption}
-                  </p>
-                </div>
+                <img
+                  src={item.img}
+                  alt={item.caption}
+                  class="block h-auto w-full"
+                  loading="lazy"
+                />
               ))}
             </div>
           </div>
@@ -213,7 +206,7 @@ const successMetrics = [
       <!-- ─────────── How might we... (pb 72) ─────────── -->
       <FadeIn>
         <section class="px-4 pb-[72px] md:px-8">
-          <div class="rounded-2xl bg-surface-2 p-6 md:p-10 flex flex-col gap-3">
+          <div class="rounded-2xl bg-surface-2 p-4 md:p-7 flex flex-col gap-3">
             <TextBlock variant="caption">How might we...</TextBlock>
             <TextBlock variant="body-lg">
               Design the mobile experience keeping the user flow simple and delightful.
@@ -259,8 +252,8 @@ const successMetrics = [
       </FadeIn>
     </div>
 
-    <!-- Wider 1400px container for End-to-end journey (5 mobile screens) -->
-    <div class="mx-auto w-full max-w-[1400px]">
+    <!-- Same 1280px container for End-to-end journey -->
+    <div class="mx-auto w-full max-w-[1280px]">
       <!-- ─────────── End-to-end journey (pb 72) ─────────── -->
       <FadeIn>
         <section class="px-4 pb-[72px] md:px-8">
