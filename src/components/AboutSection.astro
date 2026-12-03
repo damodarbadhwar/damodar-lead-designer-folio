@@ -20,13 +20,6 @@
  * Image: /public/footer-avatar.png
  */
 import SectionTitle from "./SectionTitle.astro";
-
-const paragraphs = [
-  "Product designer with 11 years of experience designing consumer products at scale, specializing in optimizing high-traffic customer journeys.",
-  "I'm optimistic about AI because it lets me build micro products to ease my life.",
-  "Self-taught, and still learning the same way I started: by building, testing, and shipping.",
-  "When I'm not working, I'm hunting for my next stock to invest in, traveling, or finding great food",
-];
 ---
 
 <section id="about" class="mt-10 md:mt-16">
@@ -45,7 +38,31 @@ const paragraphs = [
     <div class="flex w-full flex-col gap-6 bg-surface-2 px-4 pt-6 pb-3">
       <SectionTitle>About me</SectionTitle>
       <div class="flex flex-col gap-4 text-body leading-[1.5] text-ink-2">
-        {paragraphs.map((p) => <p>{p}</p>)}
+        <p>
+          Product designer with 11 years of experience designing consumer
+          products at scale, specializing in optimizing high-traffic customer
+          journeys.
+        </p>
+        <p>
+          I'm optimistic about AI because it lets me build{" "}
+          <a
+            href="https://trading-tools.figma.site/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="underline underline-offset-4 transition-colors hover:text-ink-1"
+          >
+            micro products
+          </a>{" "}
+          to ease my life.
+        </p>
+        <p>
+          Self-taught, and still learning the same way I started: by building,
+          testing, and shipping.
+        </p>
+        <p>
+          When I'm not working, I'm hunting for my next stock to invest in,
+          traveling, or finding great food
+        </p>
       </div>
     </div>
   </div>
@@ -58,7 +75,31 @@ const paragraphs = [
       <div class="flex max-w-[724px] flex-1 flex-col gap-6">
         <SectionTitle>About me</SectionTitle>
         <div class="flex flex-col gap-5 text-body text-ink-2">
-          {paragraphs.map((p) => <p>{p}</p>)}
+          <p>
+            Product designer with 11 years of experience designing consumer
+            products at scale, specializing in optimizing high-traffic customer
+            journeys.
+          </p>
+          <p>
+            I'm optimistic about AI because it lets me build{" "}
+            <a
+              href="https://trading-tools.figma.site/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="underline underline-offset-4 transition-colors hover:text-ink-1"
+            >
+              micro products
+            </a>{" "}
+            to ease my life.
+          </p>
+          <p>
+            Self-taught, and still learning the same way I started: by building,
+            testing, and shipping.
+          </p>
+          <p>
+            When I'm not working, I'm hunting for my next stock to invest in,
+            traveling, or finding great food
+          </p>
         </div>
       </div>
 
