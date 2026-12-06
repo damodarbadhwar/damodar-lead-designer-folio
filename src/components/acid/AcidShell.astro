@@ -1,0 +1,267 @@
+---
+/**
+ * AcidShell — everything the Acid lab pages share: background, top bar,
+ * hero with the vinyl record player, the tape, the footer sticker button and
+ * the lightbox. The project showcase goes in the default slot.
+ *
+ * Nothing on these pages moves on its own except the
+ * background glow and the tape.
+ */
+import ModeLayout from "../../layouts/ModeLayout.astro";
+import StickerButton from "./StickerButton.astro";
+import Vinyl from "./Vinyl.astro";
+import AIToggle from "../AIToggle.astro";
+import { getWorkflows, getBento } from "../../data/ai-workflows";
+const workflows = getWorkflows();
+const bento = getBento();
+
+
+export interface Props {
+  title?: string;
+}
+const { title = "Experiments" } = Astro.props;
+
+const tape = ["Experiments", "Vibe designed", "Side projects", "Built for fun", "Side projects"];
+
+// Lightbox groups: one per case study, plus the bento
+const PH = ["#3d5bff", "#ff3df2", "#c6ff3d"];
+const groups: Record<string, { clone?: string; src?: string; alt?: string; label: string; line?: string; color: string; kind?: string; href?: string }[]> = {
+  bento: bento.map((b, i) => ({ src: b.src, alt: b.alt, label: b.title, line: "", href: b.href, color: PH[i % 3], kind: b.kind })),
+};
+workflows.forEach((w) => {
+  groups[w.id] = w.slides.map((s, i) => ({ src: s.src, alt: s.alt, label: "", line: "", color: PH[i % 3], clone: w.coded ? `#coded-${w.id}-${i}` : undefined }));
+});
+---
+
+<ModeLayout title={title} fonts="family=Unbounded:wght@500;800&family=Space+Mono:wght@400;700&family=Inter:wght@300;400;600&family=Inter+Tight:wght@700" bodyClass="acid">
+  <!-- Outline filters for big outlined type: the letter shape is grown by 2px and
+       the letter itself cut out, leaving a clean, see-through outline with none
+       of the font's overlapping inner paths. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="ol-lime" x="-5%" y="-5%" width="110%" height="110%">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="2" result="grown" />
+      <feFlood flood-color="#c6ff3d" />
+      <feComposite in2="grown" operator="in" result="ring" />
+      <feComposite in="ring" in2="SourceAlpha" operator="out" />
+    </filter>
+    <filter id="ol-pink" x="-5%" y="-5%" width="110%" height="110%">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="2" result="grown" />
+      <feFlood flood-color="#ff3df2" />
+      <feComposite in2="grown" operator="in" result="ring" />
+      <feComposite in="ring" in2="SourceAlpha" operator="out" />
+    </filter>
+  </svg>
+
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="blob b1" aria-hidden="true"></div>
+  <div class="blob b2" aria-hidden="true"></div>
+
+  <AIToggle on />
+
+  <section class="hero">
+    <h1>
+      AI<svg class="star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2m-7 0a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6" /></svg><br />
+      <span class="ol-word">experi</span>ments
+    </h1>
+
+    <Vinyl />
+  </section>
+
+  <div class="tape" aria-hidden="true">
+    <div class="tape-inner">
+      {[...tape, ...tape, ...tape].map((t) => <span>{t} <b>✺</b></span>)}
+    </div>
+  </div>
+
+  <main class="showcase">
+    <slot />
+  </main>
+
+  <footer class="foot">
+    <StickerButton href="/" portal="#ffffff" tilt={-5}>← Back to professional mode</StickerButton>
+  </footer>
+
+  <dialog class="lb" aria-label="Viewer">
+    <figure class="lb-stage"></figure>
+    <p class="lb-cap"></p>
+    <!-- ← → sit centred at the bottom; ✕ is placed by script, top-aligned with the asset and 32px to its right -->
+    <div class="lb-bar">
+      <button class="lb-prev" aria-label="Previous">←</button>
+      <button class="lb-next" aria-label="Next">→</button>
+    </div>
+    <button class="lb-close" aria-label="Close">✕</button>
+  </dialog>
+
+  <script is:inline define:vars={{ groups }}>
+    // Lightbox: any [data-lb-group][data-lb-index] opens it
+    const lb = document.querySelector(".lb");
+    const stage = lb.querySelector(".lb-stage");
+    const cap = lb.querySelector(".lb-cap");
+    let list = [], at = 0;
+    const show = () => {
+      const it = list[at];
+      stage.innerHTML = "";
+      if (it.clone) {
+        // Coded frame: copy the live 400 × 600 slide and scale it to fit
+        const node = document.querySelector(it.clone);
+        if (node) {
+          const copy = node.cloneNode(true);
+          copy.removeAttribute("id"); copy.removeAttribute("data-lb-group"); copy.removeAttribute("role"); copy.removeAttribute("tabindex");
+          const box = document.createElement("div");
+          box.className = "lb-an";
+          box.append(copy);
+          const avail = innerHeight - (innerWidth <= 760 ? 170 : 190);
+          const k = Math.min(avail / 600, (innerWidth - (innerWidth <= 760 ? 24 : 80)) / 400, 1.6);
+          const wrap = document.createElement("div");
+          wrap.style.cssText = `width:${400 * k}px;height:${600 * k}px;border-radius:18px;overflow:hidden;outline:1px solid rgba(255,255,255,.18);outline-offset:-1px`;
+          box.style.transform = `scale(${k})`;
+          wrap.append(box);
+          stage.append(wrap);
+        }
+      } else if (it.src && /\.(mp4|webm)$/i.test(it.src)) {
+        const v = Object.assign(document.createElement("video"), { src: it.src, autoplay: true, loop: true, muted: true, playsInline: true });
+        stage.append(v);
+      } else if (it.src) {
+        stage.append(Object.assign(document.createElement("img"), { src: it.src, alt: it.alt || it.label }));
+      } else {
+        const ph = document.createElement("div");
+        ph.className = "lb-ph";
+        ph.style.background = it.color;
+        ph.dataset.kind = it.kind || "";
+        ph.innerHTML = `<strong></strong><span></span>`;
+        ph.querySelector("strong").textContent = it.label;
+        ph.querySelector("span").textContent = it.line || "";
+        stage.append(ph);
+      }
+      cap.textContent = `${String(at + 1).padStart(2, "0")} / ${String(list.length).padStart(2, "0")}${it.label ? "  ·  " : ""}`;
+      if (it.href) {
+        const a = Object.assign(document.createElement("a"), { href: it.href, target: "_blank", rel: "noopener noreferrer", textContent: it.label });
+        cap.append(a);
+      } else {
+        cap.append(it.label + (it.line && it.src ? " — " + it.line : ""));
+      }
+    };
+    // Put ✕ 32px right of the asset, level with its top (kept inside the window on narrow screens)
+    const closeBtn = lb.querySelector(".lb-close");
+    const placeClose = () => {
+      const m = stage.firstElementChild;
+      if (!m || !lb.open) return;
+      const r = m.getBoundingClientRect();
+      closeBtn.style.top = `${r.top}px`;
+      closeBtn.style.left = `${Math.min(r.right + 32, innerWidth - 52 - 8)}px`;
+    };
+    const ro = new ResizeObserver(placeClose);
+    addEventListener("resize", placeClose);
+    const go = (d) => { at = (at + d + list.length) % list.length; show(); ro.disconnect(); if (stage.firstElementChild) ro.observe(stage.firstElementChild); placeClose(); };
+    document.addEventListener("click", (e) => {
+      const t = e.target.closest("[data-lb-group]");
+      if (!t) return;
+      e.preventDefault();
+      list = groups[t.dataset.lbGroup] || [];
+      lb.dataset.group = t.dataset.lbGroup;
+      at = +t.dataset.lbIndex || 0;
+      if (!list.length) return;
+      show();
+      lb.showModal();
+      ro.disconnect();
+      if (stage.firstElementChild) ro.observe(stage.firstElementChild);
+      placeClose();
+    });
+    lb.querySelector(".lb-prev").onclick = () => go(-1);
+    lb.querySelector(".lb-next").onclick = () => go(1);
+    lb.querySelector(".lb-close").onclick = () => lb.close();
+    // A click anywhere on the scrim (outside the media, the caption link and the buttons) closes it
+    lb.addEventListener("click", (e) => { if (!e.target.closest(".lb-stage > *, .lb-bar, .lb-cap a")) lb.close(); });
+    lb.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); });
+  </script>
+</ModeLayout>
+
+<style is:global>
+  .acid {
+    --lime: #c6ff3d; --pink: #ff3df2; --blue: #3d5bff; --ink: #0b0b0d; --pad: clamp(20px, 6vw, 80px);
+    background: var(--ink); color: #f4f4f0; overflow-x: hidden;
+    font-family: "Space Mono", monospace;
+  }
+  .acid .mono { font-family: "Space Mono", monospace; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+  .acid .grid-bg {
+    position: fixed; inset: 0; pointer-events: none; opacity: .14;
+    background-image: linear-gradient(var(--lime) 1px, transparent 1px), linear-gradient(90deg, var(--lime) 1px, transparent 1px);
+    background-size: 48px 48px; mask-image: radial-gradient(circle at 50% 20%, #000, transparent 70%);
+  }
+  .acid .blob { position: fixed; border-radius: 50%; filter: blur(80px); opacity: .55; pointer-events: none; animation: float 14s ease-in-out infinite alternate; }
+  .acid .b1 { width: 520px; height: 520px; background: var(--pink); top: -160px; right: -120px; }
+  .acid .b2 { width: 460px; height: 460px; background: var(--blue); bottom: -180px; left: -140px; animation-delay: -6s; }
+  @keyframes float { to { transform: translate(60px, 80px) scale(1.15); } }
+
+
+  .acid .hero { position: relative; z-index: 1; padding: calc(8vh + 72px) var(--pad) 12vh; }
+  .acid h1 { font-family: "Unbounded", sans-serif; font-weight: 800; font-size: clamp(38px, 11.5vw, 190px); line-height: .9; letter-spacing: -.04em; }
+  .acid h1 .pink { color: var(--pink); }
+  /* Tabler "sparkles" outline (gen-AI mark), top-right of the word */
+  .acid h1 .star { display: inline-block; width: .62em; height: .62em; margin-left: .04em; vertical-align: top; color: var(--pink); }
+  /* Outlined word: see-through, drawn by the #ol-lime filter (no overlapping inner paths) */
+  /* (not named "outline": that's a Tailwind utility that draws a 3px rectangle) */
+  .acid h1 .ol-word { display: inline-block; color: #fff; filter: url(#ol-lime); }
+
+  .acid .tape { background: var(--lime); color: #000; transform: rotate(-2deg); margin: 0 -20px 12vh; overflow: hidden; border-block: 3px solid #000; position: relative; z-index: 1; }
+  .acid .tape-inner { display: flex; width: max-content; padding: 14px 0; font-family: "Unbounded", sans-serif; font-weight: 800; font-size: 22px; text-transform: uppercase; animation: tape 26s linear infinite; }
+  @keyframes tape { to { transform: translateX(-33.333%); } }
+  .acid .tape-inner span { padding-right: 32px; } /* padding, not gap, so the three copies are exactly equal and the loop is seamless */
+  .acid .tape b { color: var(--pink); }
+
+  .acid .showcase { position: relative; z-index: 1; }
+  .acid .foot { position: relative; z-index: 1; display: flex; justify-content: center; padding: 4vh 0 80px; }
+
+  /* Shared project header */
+  .acid .p-head { display: grid; grid-template-columns: auto 1fr; gap: 8px 24px; align-items: end; }
+  /* Same see-through outline as "experi", in pink (#ol-pink filter) */
+  .acid .p-num { font-family: "Unbounded", sans-serif; font-weight: 800; font-size: 72px; line-height: 1; color: #fff; filter: url(#ol-pink); grid-row: span 2; }
+  .acid h2 { font-family: "Unbounded", sans-serif; font-weight: 800; font-size: clamp(28px, 4vw, 48px); letter-spacing: -.02em; line-height: 1.05; }
+  .acid .p-desc { color: #cfcfc8; max-width: 520px; font-size: 14px; line-height: 1.6; margin-top: 6px; }
+  .acid .chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; }
+  .acid .chips li { border: 1.5px solid var(--lime); color: var(--lime); border-radius: 999px; padding: 5px 12px; font-size: 12px; }
+  .acid .chips li:nth-child(2n) { border-color: var(--pink); color: var(--pink); }
+  .acid .section-label { font-family: "Unbounded", sans-serif; font-weight: 800; font-size: clamp(32px, 5vw, 64px); letter-spacing: -.03em; padding: 0 var(--pad); margin-bottom: 32px; }
+  .acid .section-label .outline { color: transparent; -webkit-text-stroke: 1.5px var(--lime); }
+  .acid .round-btn { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--lime); background: transparent; color: var(--lime); font-size: 20px; cursor: pointer; transition: background .2s, color .2s, transform .2s; }
+  .acid .round-btn:hover { background: var(--lime); color: #000; transform: scale(1.06); }
+  .acid .round-btn:disabled { opacity: .3; pointer-events: none; }
+
+  /* Placeholder media */
+  .acid .ph-block { width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; padding: 20px; color: #000; }
+  .acid .ph-block strong { font-family: "Unbounded", sans-serif; font-size: 24px; line-height: 1.05; }
+  .acid .ph-block span { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+
+  /* Lightbox: media fills the window; caption, then ← → ✕ along the bottom */
+  .acid .lb { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; padding: 40px 40px 32px; background: rgba(11, 11, 13, .94); color: #fff; }
+  .acid .lb[open] { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .acid .lb::backdrop { background: transparent; }
+  .acid .lb-stage { --lb-h: calc(100dvh - 190px); flex: 1; min-height: 0; width: 100%; display: grid; place-items: center; margin: 0; }
+  .acid .lb-stage img, .acid .lb-stage video { max-height: var(--lb-h); max-width: 100%; width: auto; height: auto; display: block; border-radius: 18px; }
+  /* workflow frames get the same faint stroke as in the rails */
+  .acid .lb[data-group^="workflow"] .lb-stage img, .acid .lb[data-group^="workflow"] .lb-stage video { outline: 1px solid rgba(255,255,255,.18); outline-offset: -1px; }
+  .acid .lb-cap a { color: var(--lime); text-decoration: underline; text-underline-offset: 3px; }
+  .acid .lb-cap a:hover { color: #fff; }
+  .acid .lb-cap { text-align: center; font-size: 13px; color: #cfcfc8; white-space: pre-wrap; }
+  .acid .lb-bar { display: flex; align-items: center; gap: 16px; }
+  .acid .lb-prev, .acid .lb-next, .acid .lb-close { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--lime); background: transparent; color: var(--lime); font-size: 20px; cursor: pointer; }
+  .acid .lb-prev:hover, .acid .lb-next:hover, .acid .lb-close:hover { background: var(--lime); color: #000; }
+  .acid .lb-close { position: fixed; top: 40px; left: calc(100vw - 72px); border-color: #fff; color: #fff; } /* real position set by script */
+  .acid .lb-ph { height: var(--lb-h); aspect-ratio: 3/4; border-radius: 18px; display: flex; flex-direction: column; justify-content: flex-end; padding: 32px; color: #000; gap: 8px; }
+  .acid .lb-ph[data-kind="motion"] { aspect-ratio: 16/10; height: auto; width: min(70vw, 1000px); max-height: var(--lb-h); }
+  .acid .lb-ph strong { font-family: "Unbounded", sans-serif; font-size: 40px; }
+
+  @media (max-width: 760px) {
+    /* "experiments" fills the width between the page paddings */
+    .acid h1 { font-size: calc((100vw - 2 * var(--pad)) / 8.3); }
+    .acid .p-num { font-size: 48px; }
+    .acid .p-head > * { min-width: 0; }
+    .acid h2 { overflow-wrap: anywhere; }
+    .acid .hero { padding-top: calc(12vh + 84px); }
+    .acid .lb { padding: 24px 12px 20px; }
+    .acid .lb-stage { --lb-h: calc(100dvh - 170px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .acid .blob, .acid .tape-inner { animation: none; }
+    }
+</style>

@@ -1,0 +1,85 @@
+---
+/**
+ * CaseScroll — each mini case study pins to the screen while you scroll the
+ * page, and its frames slide sideways in step with your scroll (never on
+ * their own). A lime bar shows how far through the story you are.
+ * Click any frame to open it full screen.
+ */
+import { getWorkflows } from "../../data/ai-workflows";
+const workflows = getWorkflows();
+
+const PH = ["#3d5bff", "#ff3df2", "#c6ff3d"];
+---
+
+<section class="pins">
+  {workflows.map((w, wi) => (
+    <article class="pin" data-pin>
+      <div class="pin-sticky">
+        <div class="pin-head">
+          <div class="p-head">
+            <span class="p-num">0{wi + 1}</span>
+            <h2>{w.name}</h2>
+            <p class="p-desc">{w.pitch}</p>
+          </div>
+          <ul class="chips">{w.tags.map((t) => <li>{t}</li>)}</ul>
+        </div>
+        <div class="pin-track" data-pin-track>
+          {w.slides.map((s, i) => (
+            <button class="pin-frame" data-lb-group={w.id} data-lb-index={i} aria-label={`${s.label}: open full screen`}>
+              <span class="mono pin-label"><b>{String(i + 1).padStart(2, "0")}</b> {s.label}</span>
+              {s.src ? (
+                <img src={s.src} alt={s.alt} loading="lazy" style={s.frame ? `aspect-ratio:${s.frame[0]}/${s.frame[1]}` : undefined} />
+              ) : (
+                <span class="ph-block" style={`background:${PH[i % 3]}`}><span>{s.line}</span><strong>{s.label}</strong></span>
+              )}
+            </button>
+          ))}
+        </div>
+        <div class="pin-bar" aria-hidden="true"><i data-pin-bar></i></div>
+      </div>
+    </article>
+  ))}
+</section>
+
+<script is:inline>
+  (() => {
+    const pins = [...document.querySelectorAll("[data-pin]")].map((el) => ({
+      el,
+      track: el.querySelector("[data-pin-track]"),
+      bar: el.querySelector("[data-pin-bar]"),
+    }));
+    // Each pin is as tall as the sideways distance it needs to travel
+    const size = () =>
+      pins.forEach((p) => {
+        p.dist = Math.max(0, p.track.scrollWidth - innerWidth);
+        p.el.style.height = `${innerHeight + p.dist}px`;
+      });
+    const move = () =>
+      pins.forEach((p) => {
+        const top = p.el.getBoundingClientRect().top;
+        const t = p.dist ? Math.min(1, Math.max(0, -top / p.dist)) : 0;
+        p.track.style.transform = `translateX(${-t * p.dist}px)`;
+        p.bar.style.transform = `scaleX(${t})`;
+      });
+    size();
+    move();
+    addEventListener("resize", () => { size(); move(); });
+    addEventListener("scroll", move, { passive: true });
+    addEventListener("load", () => { size(); move(); });
+  })();
+</script>
+
+<style is:global>
+  .acid .pin { position: relative; }
+  .acid .pin-sticky { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: 28px; overflow: hidden; }
+  .acid .pin-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; padding: 0 var(--pad); }
+  .acid .pin-track { display: flex; gap: 20px; width: max-content; padding: 0 var(--pad); will-change: transform; }
+  .acid .pin-frame { position: relative; height: clamp(340px, 58vh, 540px); border: 0; padding: 0; background: none; border-radius: 22px; overflow: hidden; cursor: zoom-in; flex-shrink: 0; transition: box-shadow .25s, transform .3s; }
+  .acid .pin-frame:hover { box-shadow: 0 0 0 3px var(--lime); transform: translateY(-4px); }
+  .acid .pin-frame img { height: 100%; width: auto; display: block; }
+  .acid .pin-frame .ph-block { height: 100%; aspect-ratio: 422/844; width: auto; }
+  .acid .pin-label { position: absolute; left: 12px; top: 12px; z-index: 1; background: #000; color: #f4f4f0; padding: 5px 9px; border-radius: 6px; }
+  .acid .pin-label b { color: var(--lime); }
+  .acid .pin-bar { margin: 0 var(--pad); height: 4px; background: rgba(255,255,255,.12); border-radius: 4px; overflow: hidden; }
+  .acid .pin-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--lime), var(--pink)); transform-origin: left; transform: scaleX(0); }
+</style>

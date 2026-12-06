@@ -1,0 +1,110 @@
+---
+/**
+ * AI mode explorations hub (not linked from the site; noindex).
+ * Mimics the calm homepage "AI workflows" card, then offers three
+ * loud directions. Each one enters through the Portal flood, the way the
+ * real homepage card would.
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SectionTitle from "../../components/SectionTitle.astro";
+
+const options = [
+  {
+    href: "/ai-mode/acid/",
+    color: "#c6ff3d",
+    name: "A · Acid lab",
+    blurb: "Near-black stage, lime, hot pink and electric blue. Ticker tape, spinning stickers. Two conveyor belts run in opposite directions; hover to stop one.",
+    swatch: ["#0b0b0d", "#c6ff3d", "#ff3df2", "#3d5bff"],
+    feel: "Loud, club-poster, fast",
+  },
+  {
+    href: "/ai-mode/collage",
+    color: "#1f3bff",
+    name: "B · Pop collage",
+    blurb: "Cobalt dot grid, tangerine, sun yellow and bubblegum. Cut-out stickers and squiggles. Each workflow is a fanned card deck you flick through.",
+    swatch: ["#1f3bff", "#ff6b1a", "#ffd21f", "#ff8fd8"],
+    feel: "Playful, hand-made, tactile",
+  },
+  {
+    href: "/ai-mode/pipeline",
+    color: "#5b1bff",
+    name: "C · Pipeline",
+    blurb: "Drifting violet / orange / magenta mesh with a live node graph. Each workflow is a track of step nodes joined by animated wires.",
+    swatch: ["#14072e", "#5b1bff", "#ff4fd8", "#c8ff00"],
+    feel: "Techy, AI-native, glassy",
+  },
+];
+
+const showcases = [
+  {
+    href: "/ai-mode/acid/",
+    tag: "Showcase 1",
+    name: "Story stepper + bento",
+    blurb: "Each case study shows one big frame, with its six beats (Background → Limitations) as tabs beside it. Below that, a Fun zone bento of GIFs and posters. Click any frame to open it full screen.",
+  },
+  {
+    href: "/ai-mode/acid/bento",
+    tag: "Showcase 2",
+    name: "One big bento",
+    blurb: "Everything sits in one grid. Case studies are 2×2 tiles with fanned frames that spread on hover and open a full-screen viewer. Filter chips for All / Case studies / Motion / Posters.",
+  },
+  {
+    href: "/ai-mode/acid/scroll",
+    tag: "Showcase 3",
+    name: "Scroll-pinned + filterable bento",
+    blurb: "Each case study pins while you scroll, and its frames slide sideways in step with your scroll, with a lime progress bar. Then a bento with filters.",
+  },
+];
+---
+
+<BaseLayout title="AI mode explorations">
+  <main class="mx-auto w-full max-w-[1540px] px-5 py-16 md:px-[150px] md:py-24">
+    <p class="mb-2 text-caption font-medium uppercase text-ink-muted">Exploration · not linked from the site</p>
+    <h1 class="mb-4 font-serif text-display-hero text-ink-1">AI mode: three directions</h1>
+    <p class="mb-14 max-w-[560px] text-body text-ink-3">
+      Clicking the AI workflows card on the homepage floods the screen from the click point and opens a whole new page. Pick a direction below to try it. Each page has a “Back to calm” button that floods back to white.
+    </p>
+
+    <SectionTitle class="mb-8">AI workflows</SectionTitle>
+    <div class="mb-16 grid gap-6 lg:grid-cols-3">
+      {options.map((o) => (
+        <a
+          href={o.href}
+          data-portal={o.color}
+          class="group flex flex-col gap-5 rounded-2xl border border-divider bg-surface-2 p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_14px_32px_rgba(0,0,0,0.08)]"
+        >
+          <div class="relative flex h-40 overflow-hidden rounded-xl">
+            {o.swatch.map((c) => <span class="flex-1 transition-[flex] duration-500 group-hover:first:flex-[0.4]" style={`background:${c}`} />)}
+            <span class="absolute bottom-3 left-3 rounded-full bg-white px-3 py-1.5 text-caption font-medium uppercase text-ink-1">Enter AI mode ↗</span>
+          </div>
+          <div class="flex flex-col gap-2 text-ink-2">
+            <h3 class="text-h5 font-medium">{o.name}</h3>
+            <p class="text-body">{o.blurb}</p>
+            <p class="text-body text-ink-muted">{o.feel}</p>
+          </div>
+        </a>
+      ))}
+    </div>
+
+    <SectionTitle class="mb-3">Acid lab: how to show the projects</SectionTitle>
+    <p class="mb-8 max-w-[560px] text-body text-ink-3">Every option uses the same page shell, with your edits applied. Only the project section changes, and nothing scrolls on its own.</p>
+    <div class="mb-16 grid gap-6 lg:grid-cols-3">
+      {showcases.map((o) => (
+        <a
+          href={o.href}
+          data-portal="#c6ff3d"
+          class="group flex flex-col gap-3 rounded-2xl border border-divider bg-surface-2 p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_14px_32px_rgba(0,0,0,0.08)]"
+        >
+          <span class="text-caption font-medium uppercase text-ink-muted">{o.tag}</span>
+          <h3 class="text-h5 font-medium text-ink-2">{o.name}</h3>
+          <p class="text-body text-ink-2">{o.blurb}</p>
+          <span class="mt-auto pt-2 text-body font-medium text-ink-1">Enter ↗</span>
+        </a>
+      ))}
+    </div>
+
+    <p class="text-body text-ink-muted">
+      Carousel 1 is Breakpoint studio, using its real frames. Carousel 2 is a placeholder for a second workflow. Both read from <code>src/data/ai-workflows.ts</code>.
+    </p>
+  </main>
+</BaseLayout>

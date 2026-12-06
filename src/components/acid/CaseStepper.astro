@@ -1,0 +1,59 @@
+---
+/**
+ * CaseStepper — each mini case study is a horizontal strip, like the AI
+ * workflows strip on the home page: every frame is shown up front in a
+ * 400 × 600 container (images fit inside it), in a row. If they run past the screen the strip scrolls sideways
+ * (snap, no arrows or buttons). No wrapper card; one title sits above the rails. Click a frame
+ * to open it full screen. A case study with an `embed` shows that live page
+ * as a single item in the row.
+ */
+import { getWorkflows } from "../../data/ai-workflows";
+import AnalystStrip from "./AnalystStrip.astro";
+const workflows = getWorkflows();
+
+const PH = ["#3d5bff", "#ff3df2", "#c6ff3d"];
+---
+
+<section class="cases">
+  <h2 class="section-label">AI outside work</h2>
+  {workflows.map((w) => (
+    w.coded ? <AnalystStrip /> :
+    <div class="strip" role="group" aria-label={w.name} tabindex="0">
+      {w.embed ? (
+        <div class="strip-item strip-embed">
+          <iframe src={w.embed} title={w.name} loading="lazy"></iframe>
+        </div>
+      ) : (
+        w.slides.map((s, i) => (
+          <button class="strip-item" data-lb-group={w.id} data-lb-index={i} aria-label={`${s.label}: open full screen`}>
+            {s.src ? (
+              <img src={s.src} alt={s.alt} loading={i > 1 ? "lazy" : "eager"} decoding="async" />
+            ) : (
+              <span class="ph-block" style={`background:${PH[i % 3]}`}></span>
+            )}
+          </button>
+        ))
+      )}
+    </div>
+  ))}
+</section>
+
+<style is:global>
+  .acid .cases { padding-bottom: 20vh; display: flex; flex-direction: column; gap: 14vh; }
+  .acid .cases .section-label { margin-bottom: -6vh; }
+  /* bleeds to the screen edges; padding + scroll-padding keep the page inset at rest */
+  .acid .strip { --h: 600px; display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 18px var(--pad); margin-block: -18px; scroll-padding-inline: var(--pad); scrollbar-width: none; outline: none; }
+  .acid .strip::-webkit-scrollbar { display: none; }
+  .acid .strip:focus-visible { outline: 3px solid var(--lime); outline-offset: -6px; border-radius: 22px; }
+  .acid .strip-item { position: relative; flex: none; width: min(400px, 78vw); aspect-ratio: 2 / 3; scroll-snap-align: start; overflow: hidden; border: 0; padding: 0; border-radius: 22px; background: #120808; cursor: zoom-in; box-shadow: 0 14px 30px rgba(0,0,0,.45); transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s; }
+  /* faint stroke over the image, so light frames don't melt into the page */
+  .acid .strip-item::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px solid rgba(255,255,255,.18); pointer-events: none; }
+  .acid .strip-item img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  /* same lift as the poster wall */
+  .acid .strip-item:hover, .acid .strip-item:focus-visible { transform: scale(1.04); box-shadow: 0 0 0 3px var(--lime), 0 24px 60px rgba(198,255,61,.25); z-index: 2; outline: none; }
+  .acid .strip-item .ph-block { display: flex; width: 100%; height: 100%; }
+  /* a live page: 3:2 at the strip's height, scrolls and types inside */
+  .acid .strip-embed { width: auto; height: var(--h); aspect-ratio: 3 / 2; background: #fff; cursor: auto; }
+  .acid .strip-embed:hover { box-shadow: none; transform: none; }
+  .acid .strip-embed iframe { width: 100%; height: 100%; border: 0; display: block; }
+</style>

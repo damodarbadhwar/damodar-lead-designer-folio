@@ -1,0 +1,50 @@
+---
+/**
+ * StickerButton — the tilted pink sticker with the blue offset shadow,
+ * as a real link/button. Straightens and lifts on hover; presses on click.
+ *
+ * <StickerButton href="/" portal="#ffffff">← Professional mode</StickerButton>
+ */
+export interface Props {
+  href: string;
+  portal?: string; // flood color for the Portal transition
+  tilt?: number; // degrees
+  class?: string;
+}
+const { href, portal, tilt = -6, class: extra = "" } = Astro.props;
+---
+
+<a href={href} data-portal={portal} class:list={["sticker-btn", extra]} style={`--tilt:${tilt}deg`}>
+  <slot />
+</a>
+
+<style>
+  .sticker-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: "Unbounded", sans-serif;
+    font-weight: 800;
+    font-size: 15px;
+    color: #000;
+    background: #ff3df2;
+    padding: 12px 18px;
+    border-radius: 12px;
+    text-decoration: none;
+    transform: rotate(var(--tilt));
+    box-shadow: 6px 6px 0 #3d5bff;
+    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s;
+  }
+  .sticker-btn:hover {
+    transform: rotate(0deg) translate(-2px, -2px);
+    box-shadow: 9px 9px 0 #3d5bff;
+  }
+  .sticker-btn:active {
+    transform: rotate(0deg) translate(4px, 4px);
+    box-shadow: 1px 1px 0 #3d5bff;
+  }
+  .sticker-btn:focus-visible {
+    outline: 3px solid #c6ff3d;
+    outline-offset: 4px;
+  }
+</style>

@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import Portal from "../components/Portal.astro";
 
 export interface Props {
   title?: string;
@@ -7,7 +8,7 @@ export interface Props {
 }
 
 const {
-  title = "Damodar Badhwar — Lead Product Designer",
+  title = "Damodar Badhwar, Senior Product Designer",
   description = "Leading design for customer acquisition and growth at Wells Fargo.",
 } = Astro.props;
 ---
@@ -31,11 +32,14 @@ const {
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Serif:ital,wght@0,400;0,700;1,600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Inter+Tight:wght@400;700&family=Noto+Serif:ital,wght@0,400;0,700;1,600&family=Space+Mono:wght@700&display=swap"
       rel="stylesheet"
     />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Color-flood page transition for links with data-portal (AI experiments toggle) -->
+    <Portal />
   </head>
   <body class="bg-surface-1 text-ink-2 font-sans antialiased">
     <slot />

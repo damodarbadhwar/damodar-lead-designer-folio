@@ -1,0 +1,65 @@
+---
+/**
+ * ModeLayout — shell for the loud "AI mode" pages.
+ * Own fonts and background per option; shares the portal transition and
+ * a tiny carousel helper ([data-carousel] > [data-track] + [data-prev]/[data-next]).
+ */
+import "../styles/global.css";
+import Portal from "../components/Portal.astro";
+
+export interface Props {
+  title: string;
+  fonts: string; // Google Fonts css2 query, e.g. "family=Unbounded:wght@400;800"
+  bodyClass?: string;
+}
+const { title, fonts, bodyClass = "" } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="robots" content="noindex" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href={`https://fonts.googleapis.com/css2?${fonts}&display=swap`} rel="stylesheet" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <Portal />
+  </head>
+  <body class={bodyClass}>
+    <slot />
+
+    <script is:inline>
+      // Scroll-snap carousels: arrow buttons step one slide; keys work when focused.
+      document.querySelectorAll("[data-carousel]").forEach((root) => {
+        const track = root.querySelector("[data-track]");
+        if (!track) return;
+        const step = (dir) => {
+          const slide = track.children[0];
+          const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+          track.scrollBy({ left: dir * ((slide?.offsetWidth || 300) + gap), behavior: "smooth" });
+        };
+        root.querySelector("[data-prev]")?.addEventListener("click", () => step(-1));
+        root.querySelector("[data-next]")?.addEventListener("click", () => step(1));
+        const count = root.querySelector("[data-count]");
+        if (count) {
+          const total = track.children.length;
+          const update = () => {
+            // Current = slide whose left edge is nearest the snap line; last one once scrolled to the end
+            const pad = parseFloat(getComputedStyle(track).scrollPaddingInlineStart) || 0;
+            const kids = [...track.children];
+            let i = kids.reduce((best, k, j) =>
+              Math.abs(k.offsetLeft - track.offsetLeft - pad - track.scrollLeft) <
+              Math.abs(kids[best].offsetLeft - track.offsetLeft - pad - track.scrollLeft) ? j : best, 0);
+            if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 2) i = total - 1;
+            count.textContent = `${String(i + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+          };
+          track.addEventListener("scroll", update, { passive: true });
+          update();
+        }
+      });
+    </script>
+  </body>
+</html>

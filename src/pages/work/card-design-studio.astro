@@ -89,13 +89,13 @@ const journeySteps = [
 // — Success metrics —
 const successMetrics = [
   {
-    label: "Card customization",
-    value: "1 million+ cards",
-    note: "customized on mobile within the first year of launch",
+    label: "Card personalization",
+    value: "1.4M cards",
+    note: "expected to be personalized on mobile within the first year",
   },
   {
     label: "Annual interchange revenue lift",
-    value: "+$3M",
+    value: "+$10.7M",
     note: "in additional annual interchange revenue",
   },
 ];
@@ -160,16 +160,6 @@ const successMetrics = [
               <TextBlock variant="body-lg">
                 A feature that lets users personalize the look of their debit and credit cards. They can either put their personal photo or choose a photo from Wells Fargo library. This feature is already live since 2013.
               </TextBlock>
-              {/* Hidden for now until image is ready
-              <div class="overflow-hidden rounded-2xl bg-grey-200 border border-divider">
-                <img
-                  src="/case-studies/card-design-studio/about-cds.gif"
-                  alt="First fold of the Card Design Studio landing page"
-                  class="block h-auto w-full"
-                  loading="lazy"
-                />
-              </div>
-              */}
             </div>
           </div>
         </section>
@@ -289,6 +279,33 @@ const successMetrics = [
                   </p>
                 </div>
               ))}
+            </div>
+          </div>
+        </section>
+      </FadeIn>
+    </div>
+
+    <!-- Prototype: same 280px label + 3-column frame grid as the listing explorations; video fills the first frame, the other two are left empty -->
+    <div class="mx-auto w-full max-w-[1280px]">
+      <!-- ─────────── Prototype (pb 72) ─────────── -->
+      <FadeIn>
+        <section class="px-4 pb-[72px] md:px-8">
+          <div class="flex flex-col gap-6 md:flex-row md:gap-8 md:items-start">
+            <div class="md:w-[280px] md:shrink-0">
+              <TextBlock variant="section-title" as="h3">Prototype</TextBlock>
+            </div>
+
+            <div class="md:flex-1 grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-8">
+              <video
+                src="/case-studies/card-design-studio/CDS-full-flow.webm"
+                class="col-span-2 block h-auto w-full self-start md:col-span-1"
+                autoplay
+                loop
+                muted
+                playsinline
+                preload="metadata"
+                aria-label="Card Design Studio prototype, full flow from entry to success"
+              ></video>
             </div>
           </div>
         </section>

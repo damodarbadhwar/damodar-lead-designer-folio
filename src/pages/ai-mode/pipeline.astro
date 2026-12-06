@@ -1,0 +1,162 @@
+---
+/**
+ * AI mode — Option C: "Pipeline"
+ * Moving gradient mesh (violet / orange / magenta), node-graph motifs.
+ * Each workflow is a pipeline track: slides are nodes joined by live wires,
+ * scroll-snap with arrow buttons and a step counter.
+ */
+import ModeLayout from "../../layouts/ModeLayout.astro";
+import { getWorkflows } from "../../data/ai-workflows";
+const workflows = getWorkflows();
+
+---
+
+<ModeLayout
+  title="AI mode · Pipeline"
+  fonts="family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600"
+  bodyClass="pipe"
+>
+  <div class="mesh" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <header class="top">
+    <a href="/ai-mode" data-portal="#ffffff" class="calm">← Back to calm</a>
+    <span class="mono">Option C · Pipeline</span>
+  </header>
+
+  <section class="hero">
+    <div>
+      <p class="mono status"><span class="led"></span> agent running · 2 workflows loaded</p>
+      <h1>I design the<br />machine that<br /><span class="grad">designs.</span></h1>
+    </div>
+
+    <svg class="graph" viewBox="0 0 640 220" aria-hidden="true">
+      <defs>
+        <linearGradient id="wire" x1="0" x2="1"><stop offset="0" stop-color="#c8ff00" /><stop offset="1" stop-color="#ff4fd8" /></linearGradient>
+      </defs>
+      <path id="w1" d="M150 110 C 230 110, 230 60, 300 60" stroke="url(#wire)" stroke-width="2.5" fill="none" stroke-dasharray="6 6" />
+      <path id="w2" d="M150 110 C 230 110, 230 160, 300 160" stroke="url(#wire)" stroke-width="2.5" fill="none" stroke-dasharray="6 6" />
+      <path id="w3" d="M420 60 C 480 60, 480 110, 520 110" stroke="url(#wire)" stroke-width="2.5" fill="none" stroke-dasharray="6 6" />
+      <path id="w4" d="M420 160 C 480 160, 480 110, 520 110" stroke="url(#wire)" stroke-width="2.5" fill="none" stroke-dasharray="6 6" />
+      {["#w1", "#w2", "#w3", "#w4"].map((id, i) => (
+        <circle r="5" fill="#c8ff00"><animateMotion dur="2.4s" begin={`${i * 0.3}s`} repeatCount="indefinite"><mpath href={id} /></animateMotion></circle>
+      ))}
+      <g class="node"><rect x="20" y="80" width="130" height="60" rx="14" /><text x="85" y="115">mobile.fig</text></g>
+      <g class="node"><rect x="300" y="32" width="120" height="56" rx="14" /><text x="360" y="65">agent</text></g>
+      <g class="node"><rect x="300" y="132" width="120" height="56" rx="14" /><text x="360" y="165">plugin</text></g>
+      <g class="node hot"><rect x="520" y="80" width="110" height="60" rx="14" /><text x="575" y="115">7 sizes</text></g>
+    </svg>
+  </section>
+
+  {workflows.map((w, wi) => (
+    <section class="track-wrap" data-carousel>
+      <div class="track-head">
+        <div>
+          <p class="mono">workflow_0{wi + 1}</p>
+          <h2>{w.name}</h2>
+          <p class="pitch">{w.pitch}</p>
+        </div>
+        <div class="nav">
+          <span class="mono" data-count></span>
+          <button data-prev aria-label={`Previous ${w.name} step`}>←</button>
+          <button data-next aria-label={`Next ${w.name} step`}>→</button>
+        </div>
+      </div>
+      <div class="track" data-track tabindex="0" aria-label={`${w.name} steps`}>
+        {w.slides.map((s, i) => (
+          <article class="node-card">
+            <header class="mono">
+              <span class="port"></span>
+              step_{String(i + 1).padStart(2, "0")} · {s.label}
+              <span class="ok">{s.src ? "✓ done" : "○ todo"}</span>
+            </header>
+            <div class="frame">
+              {s.src ? (
+                <img src={s.src} alt={s.alt} loading="lazy" style={s.frame ? `aspect-ratio:${s.frame[0]}/${s.frame[1]}` : undefined} />
+              ) : (
+                <div class="ph">
+                  <strong>{s.label}</strong>
+                  <p>{s.line}</p>
+                  <code>{`> awaiting frame_${i + 1}.png`}</code>
+                </div>
+              )}
+            </div>
+            {i < w.slides.length - 1 && <span class="link" aria-hidden="true"></span>}
+          </article>
+        ))}
+      </div>
+    </section>
+  ))}
+
+  <footer class="foot mono">process exited 0 · <a href="/ai-mode" data-portal="#ffffff">return to calm mode</a></footer>
+</ModeLayout>
+
+<style is:global>
+  .pipe {
+    --violet: #5b1bff; --orange: #ff7a1a; --mag: #ff4fd8; --acid: #c8ff00;
+    background: #14072e; color: #fff; overflow-x: hidden; font-family: "Space Grotesk", sans-serif;
+  }
+  .pipe .mono { font-family: "JetBrains Mono", monospace; font-size: 12px; letter-spacing: .02em; }
+  .pipe .mesh { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  .pipe .mesh i { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; filter: blur(90px); opacity: .75; animation: drift 18s ease-in-out infinite alternate; }
+  .pipe .mesh i:nth-child(1) { background: var(--violet); left: -20vmax; top: -25vmax; }
+  .pipe .mesh i:nth-child(2) { background: var(--orange); right: -25vmax; top: 10vh; animation-delay: -6s; opacity: .55; }
+  .pipe .mesh i:nth-child(3) { background: var(--mag); left: 10vw; bottom: -40vmax; animation-delay: -12s; opacity: .5; }
+  @keyframes drift { to { transform: translate(12vmax, 8vmax) scale(1.2); } }
+
+  .pipe .top, .pipe .hero, .pipe .track-wrap, .pipe .foot { position: relative; z-index: 1; }
+  .pipe .top { display: flex; justify-content: space-between; align-items: center; padding: 20px clamp(20px, 6vw, 80px); }
+  .pipe .calm { font-family: "JetBrains Mono", monospace; font-size: 13px; color: #fff; text-decoration: none; padding: 10px 14px; border-radius: 10px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25); backdrop-filter: blur(10px); }
+  .pipe .calm:hover { background: rgba(255,255,255,.22); }
+
+  .pipe .hero { display: grid; grid-template-columns: 1fr minmax(300px, 640px); gap: 4vw; align-items: center; padding: 8vh clamp(20px, 6vw, 80px) 12vh; }
+  .pipe .status { display: flex; align-items: center; gap: 8px; color: var(--acid); margin-bottom: 20px; }
+  .pipe .led { width: 8px; height: 8px; border-radius: 50%; background: var(--acid); box-shadow: 0 0 12px var(--acid); animation: blink 1.2s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .2; } }
+  .pipe h1 { font-weight: 700; font-size: clamp(48px, 7.2vw, 112px); line-height: .95; letter-spacing: -.045em; }
+  .pipe .grad { background: linear-gradient(90deg, var(--acid), var(--mag) 60%, var(--orange)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .pipe .graph { width: 100%; height: auto; }
+  .pipe .graph .node rect { fill: rgba(255,255,255,.1); stroke: rgba(255,255,255,.35); }
+  .pipe .graph .node.hot rect { fill: var(--acid); stroke: none; }
+  .pipe .graph text { fill: #fff; font-family: "JetBrains Mono", monospace; font-size: 14px; text-anchor: middle; }
+  .pipe .graph .hot text { fill: #14072e; font-weight: 600; }
+  .pipe .graph path { animation: dash 1s linear infinite; }
+  @keyframes dash { to { stroke-dashoffset: -12; } }
+
+  .pipe .track-wrap { margin-bottom: 12vh; }
+  .pipe .track-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; padding: 0 clamp(20px, 6vw, 80px) 24px; }
+  .pipe .track-head .mono { color: var(--acid); }
+  .pipe h2 { font-size: clamp(32px, 4.4vw, 60px); font-weight: 700; letter-spacing: -.035em; line-height: 1.05; margin-top: 6px; }
+  .pipe .pitch { opacity: .8; margin-top: 8px; max-width: 520px; line-height: 1.55; }
+  .pipe .nav { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .pipe .nav button { width: 48px; height: 48px; border-radius: 14px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.1); color: #fff; font-size: 18px; cursor: pointer; backdrop-filter: blur(10px); transition: background .2s, transform .2s; }
+  .pipe .nav button:hover { background: var(--acid); color: #14072e; transform: translateY(-2px); }
+
+  .pipe .track { display: flex; gap: 56px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: clamp(20px, 6vw, 80px); padding: 8px clamp(20px, 6vw, 80px) 24px; scrollbar-width: none; outline: none; }
+  .pipe .track::-webkit-scrollbar { display: none; }
+  .pipe .node-card { position: relative; flex-shrink: 0; scroll-snap-align: start; border-radius: 22px; padding: 12px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); backdrop-filter: blur(14px); transition: transform .3s, border-color .3s; }
+  .pipe .node-card:hover { transform: translateY(-6px); border-color: var(--acid); }
+  .pipe .node-card header { display: flex; align-items: center; gap: 8px; padding: 4px 6px 12px; text-transform: lowercase; }
+  .pipe .port { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--acid); }
+  .pipe .ok { margin-left: auto; color: var(--acid); }
+  .pipe .frame { height: clamp(360px, 52vh, 480px); border-radius: 14px; overflow: hidden; }
+  .pipe .frame img { height: 100%; width: auto; display: block; }
+  .pipe .ph { height: 100%; aspect-ratio: 422/844; padding: 26px; display: flex; flex-direction: column; gap: 12px; background: linear-gradient(160deg, rgba(91,27,255,.9), rgba(255,79,216,.8)); }
+  .pipe .node-card:nth-child(2n) .ph { background: linear-gradient(160deg, rgba(255,122,26,.9), rgba(255,79,216,.75)); }
+  .pipe .ph strong { font-size: 32px; letter-spacing: -.03em; margin-top: auto; }
+  .pipe .ph p { line-height: 1.5; opacity: .9; }
+  .pipe .ph code { font-family: "JetBrains Mono", monospace; font-size: 12px; color: var(--acid); }
+  .pipe .link { position: absolute; right: -57px; top: 50%; width: 56px; height: 2px; background: repeating-linear-gradient(90deg, var(--acid) 0 6px, transparent 6px 12px); animation: flow .8s linear infinite; }
+  .pipe .link::after { content: ""; position: absolute; right: -2px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--acid); box-shadow: 0 0 12px var(--acid); }
+  @keyframes flow { to { background-position: 12px 0; } }
+
+  .pipe .foot { text-align: center; padding-bottom: 60px; opacity: .8; }
+  .pipe .foot a { color: var(--acid); }
+
+  @media (max-width: 860px) {
+    .pipe .hero { grid-template-columns: 1fr; }
+    .pipe .track-head { flex-direction: column; align-items: start; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pipe .mesh i, .pipe .graph path, .pipe .link, .pipe .led { animation: none; }
+  }
+</style>

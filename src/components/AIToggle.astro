@@ -1,0 +1,123 @@
+---
+/**
+ * AIToggle — the "AI experiments" switch in the top-right corner of the page
+ * (scrolls away with the page; not sticky). On small screens it stays
+ * labelled, just tighter.
+ * Same Acid-lab look on both sides: black pill, lime border, pink offset
+ * shadow, Space Mono label.
+ *
+ *  Professional pages: <AIToggle />      (off → floods lime into /ai-mode/acid/)
+ *  AI experiments:     <AIToggle on />   (on  → floods white back to /)
+ *
+ * It's a link styled as a switch: clicking flips the knob, then the Portal
+ * flood carries you to the other mode. Needs Space Mono and <Portal /> on the page.
+ */
+export interface Props {
+  on?: boolean;
+}
+const { on = false } = Astro.props;
+const href = on ? "/" : "/ai-mode/acid/";
+const flood = on ? "#ffffff" : "#c6ff3d";
+---
+
+<a
+  href={href}
+  data-portal={flood}
+  class="ai-toggle"
+  role="switch"
+  aria-checked={on ? "true" : "false"}
+  data-initial={on ? "true" : "false"}
+  aria-label={on ? "AI experiments: on. Switch off to go back to the professional portfolio" : "AI experiments: off. Switch on to open AI experiments"}
+>
+  <span class="label">AI experiments</span>
+  <span class="track" aria-hidden="true"><span class="knob"></span></span>
+</a>
+
+<script is:inline>
+  (() => {
+    const t = document.currentScript.previousElementSibling;
+    t.addEventListener("click", (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      t.setAttribute("aria-checked", t.getAttribute("aria-checked") === "true" ? "false" : "true");
+    });
+    // Coming back with the browser's Back button: put the switch where it belongs
+    addEventListener("pageshow", () => t.setAttribute("aria-checked", t.dataset.initial));
+  })();
+</script>
+
+<style>
+  .ai-toggle {
+    position: absolute;
+    top: 24px;
+    right: 48px;
+    z-index: 60;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 8px 8px 16px;
+    border-radius: 999px;
+    background: #0b0b0d;
+    border: 2px solid #c6ff3d;
+    box-shadow: 4px 4px 0 #ff3df2;
+    color: #c6ff3d;
+    font-family: "Space Mono", ui-monospace, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s;
+  }
+  .ai-toggle:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 #ff3df2;
+  }
+  .ai-toggle:active {
+    transform: translate(3px, 3px);
+    box-shadow: 1px 1px 0 #ff3df2;
+  }
+  .ai-toggle:focus-visible {
+    outline: 3px solid #3d5bff;
+    outline-offset: 3px;
+  }
+
+  .track {
+    position: relative;
+    width: 46px;
+    height: 26px;
+    border-radius: 999px;
+    background: #2a2a2e;
+    border: 1.5px solid #4a4a50;
+    transition: background 0.25s, border-color 0.25s, box-shadow 0.25s;
+  }
+  .knob {
+    position: absolute;
+    top: 2.5px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #f4f4f0;
+    transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1), background 0.25s;
+  }
+  .ai-toggle[aria-checked="true"] .track {
+    background: #c6ff3d;
+    border-color: #c6ff3d;
+    box-shadow: 0 0 12px rgba(198, 255, 61, 0.6);
+  }
+  .ai-toggle[aria-checked="true"] .knob {
+    transform: translateX(19px);
+    background: #0b0b0d;
+  }
+
+  @media (max-width: 640px) {
+    /* small screens: keep the label, but tighter so it sits beside the left-aligned nav */
+    .ai-toggle { top: 33px; right: 8px; gap: 6px; padding: 4px 4px 4px 10px; font-size: 9px; letter-spacing: 0.02em; }
+    .track { width: 36px; height: 22px; }
+    .knob { top: 2px; left: 2.5px; width: 14px; height: 14px; }
+    .ai-toggle[aria-checked="true"] .knob { transform: translateX(14px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ai-toggle, .track, .knob { transition: none; }
+  }
+</style>

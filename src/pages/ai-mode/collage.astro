@@ -1,0 +1,186 @@
+---
+/**
+ * AI mode — Option B: "Pop collage"
+ * Cobalt stage, tangerine / sun yellow / bubblegum, cut-out stickers and
+ * squiggles. Each workflow is a fanned card deck: flick the top card to the
+ * back (button, click, arrow keys or swipe).
+ */
+import ModeLayout from "../../layouts/ModeLayout.astro";
+import { getWorkflows } from "../../data/ai-workflows";
+const workflows = getWorkflows();
+
+---
+
+<ModeLayout
+  title="AI mode · Pop collage"
+  fonts="family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Serif:ital@1"
+  bodyClass="pop"
+>
+  <header class="top">
+    <a href="/ai-mode" data-portal="#ffffff" class="calm">← Back to calm</a>
+    <span class="tag">Option B · Pop collage</span>
+  </header>
+
+  <section class="hero">
+    <svg class="burst" viewBox="0 0 200 200" aria-hidden="true">
+      <path fill="#ffd21f" d="M100 0l14 38 36-20-8 40 40 6-32 26 30 28-40 4 6 40-36-18-10 40-14-38-30 26 2-40-40-4 28-30-30-28 40-6-4-40 34 22z" />
+      <text x="100" y="96" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="800" font-size="20" fill="#1f3bff">NEW</text>
+      <text x="100" y="118" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="800" font-size="20" fill="#1f3bff">MODE!</text>
+    </svg>
+    <h1>
+      Designs that<br />
+      <em>design</em> themselves<span class="dot">.</span>
+    </h1>
+    <svg class="squiggle" viewBox="0 0 400 40" aria-hidden="true"><path d="M2 20c30-30 50 30 80 0s50 30 80 0 50 30 80 0 50 30 80 0 50 30 76 0" stroke="#ff6b1a" stroke-width="6" fill="none" stroke-linecap="round"/></svg>
+    <p class="lede">A drawer of AI workflows. Flick through them, one card at a time.</p>
+    <span class="cut c1" aria-hidden="true">prompt</span>
+    <span class="cut c2" aria-hidden="true">→ plugin</span>
+    <span class="cut c3" aria-hidden="true">☺ fewer clicks</span>
+  </section>
+
+  <div class="decks">
+    {workflows.map((w, wi) => (
+      <section class={`deck-wrap ${wi % 2 ? "flip" : ""}`}>
+        <div class="copy">
+          <span class="badge">Workflow 0{wi + 1}</span>
+          <h2>{w.name}</h2>
+          <p>{w.pitch}</p>
+          <ul class="chips">{w.tags.map((t) => <li>{t}</li>)}</ul>
+          <div class="ctrl">
+            <button data-deck-prev aria-label="Previous card">←</button>
+            <span data-deck-count class="count">01 / 0{w.slides.length}</span>
+            <button data-deck-next aria-label="Next card">→</button>
+          </div>
+        </div>
+        <div class="deck" data-deck tabindex="0" aria-roledescription="carousel" aria-label={`${w.name} cards`}>
+          {w.slides.map((s, i) => (
+            <figure class="card" data-i={i}>
+              {s.src ? (
+                <img src={s.src} alt={s.alt} style={s.frame ? `aspect-ratio:${s.frame[0]}/${s.frame[1]}` : undefined} />
+              ) : (
+                <div class="ph">
+                  <span class="n">{String(i + 1).padStart(2, "0")}</span>
+                  <strong>{s.label}</strong>
+                  <p>{s.line}</p>
+                </div>
+              )}
+              <span class="tape" aria-hidden="true"></span>
+            </figure>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <footer class="foot"><a href="/ai-mode" data-portal="#ffffff">Okay, that's enough fun →</a></footer>
+</ModeLayout>
+
+<script is:inline>
+  document.querySelectorAll(".deck-wrap").forEach((wrap) => {
+    const deck = wrap.querySelector("[data-deck]");
+    const cards = [...deck.children];
+    const count = wrap.querySelector("[data-deck-count]");
+    let order = cards.map((_, i) => i);
+    const total = cards.length;
+    const layout = () => {
+      order.forEach((ci, pos) => {
+        const c = cards[ci];
+        const p = Math.min(pos, 4);
+        c.style.zIndex = String(total - pos);
+        c.style.transform = `translate(${p * 26}px, ${p * 8}px) rotate(${p * 3.5 - (pos === 0 ? 2 : 0)}deg) scale(${1 - p * 0.05})`;
+        c.style.opacity = pos > 4 ? "0" : "1";
+        c.setAttribute("aria-hidden", pos === 0 ? "false" : "true");
+      });
+      count.textContent = `${String(order[0] + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+    };
+    const next = () => {
+      const top = cards[order[0]];
+      top.classList.add("fling");
+      setTimeout(() => { top.classList.remove("fling"); order.push(order.shift()); layout(); }, 260);
+    };
+    const prev = () => { order.unshift(order.pop()); layout(); };
+    wrap.querySelector("[data-deck-next]").addEventListener("click", next);
+    wrap.querySelector("[data-deck-prev]").addEventListener("click", prev);
+    deck.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") next(); if (e.key === "ArrowLeft") prev(); });
+    // Tap = next card; horizontal swipe = next / previous
+    let sx = null;
+    deck.addEventListener("pointerdown", (e) => (sx = e.clientX));
+    deck.addEventListener("pointerup", (e) => {
+      if (sx === null) return;
+      const dx = e.clientX - sx;
+      sx = null;
+      if (Math.abs(dx) > 40) dx < 0 ? next() : prev();
+      else next();
+    });
+    layout();
+  });
+</script>
+
+<style is:global>
+  .pop {
+    --cobalt: #1f3bff; --tang: #ff6b1a; --sun: #ffd21f; --gum: #ff8fd8; --cream: #fff4e0;
+    background: var(--cobalt); color: var(--cream); overflow-x: hidden;
+    font-family: "Bricolage Grotesque", sans-serif;
+    background-image: radial-gradient(rgba(255,255,255,.12) 1.5px, transparent 1.5px);
+    background-size: 22px 22px;
+  }
+  .pop .top { display: flex; justify-content: space-between; align-items: center; padding: 20px clamp(20px, 6vw, 80px); }
+  .pop .calm { background: var(--cream); color: var(--cobalt); font-weight: 800; padding: 10px 16px; border-radius: 999px; text-decoration: none; box-shadow: 4px 4px 0 #000; transition: transform .2s, box-shadow .2s; }
+  .pop .calm:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 #000; }
+  .pop .tag { font-size: 13px; opacity: .8; }
+
+  .pop .hero { position: relative; padding: 8vh clamp(20px, 6vw, 80px) 10vh; max-width: 1300px; }
+  .pop h1 { font-weight: 800; font-size: clamp(52px, 9vw, 140px); line-height: .92; letter-spacing: -.045em; }
+  .pop h1 em { font-family: "Instrument Serif", serif; font-weight: 400; color: var(--sun); letter-spacing: -.02em; }
+  .pop h1 .dot { color: var(--tang); }
+  .pop .squiggle { width: min(400px, 70vw); margin-top: 18px; }
+  .pop .lede { margin-top: 18px; font-size: 18px; max-width: 420px; line-height: 1.5; }
+  .pop .burst { position: absolute; right: clamp(10px, 6vw, 120px); top: 2vh; width: clamp(110px, 14vw, 190px); animation: wob 6s ease-in-out infinite; }
+  @keyframes wob { 50% { transform: rotate(14deg) scale(1.06); } }
+  .pop .cut { position: absolute; font-weight: 800; color: #000; padding: 8px 14px; font-size: 16px; box-shadow: 3px 3px 0 #000; }
+  .pop .c1 { background: var(--gum); right: 30%; bottom: 14vh; transform: rotate(-6deg); }
+  .pop .c2 { background: var(--tang); right: 16%; bottom: 22vh; transform: rotate(5deg); }
+  .pop .c3 { background: var(--sun); right: 8%; bottom: 8vh; transform: rotate(-3deg); }
+
+  .pop .decks { display: flex; flex-direction: column; gap: 14vh; padding: 0 clamp(20px, 6vw, 80px) 14vh; }
+  .pop .deck-wrap { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(320px, 1.3fr); gap: 6vw; align-items: center; }
+  .pop .deck-wrap.flip .copy { order: 2; }
+  .pop .badge { display: inline-block; background: var(--sun); color: #000; font-weight: 800; padding: 6px 12px; border-radius: 6px; transform: rotate(-3deg); }
+  .pop .flip .badge { background: var(--gum); }
+  .pop h2 { font-weight: 800; font-size: clamp(36px, 5vw, 72px); letter-spacing: -.035em; line-height: 1; margin: 18px 0 12px; }
+  .pop .copy p { font-size: 17px; line-height: 1.55; max-width: 440px; }
+  .pop .chips { display: flex; gap: 8px; flex-wrap: wrap; list-style: none; padding: 0; margin-top: 18px; }
+  .pop .chips li { border: 2px solid var(--cream); border-radius: 999px; padding: 4px 12px; font-size: 14px; }
+  .pop .ctrl { display: flex; align-items: center; gap: 14px; margin-top: 28px; }
+  .pop .ctrl button { width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--tang); color: #000; font-size: 22px; font-weight: 800; cursor: pointer; box-shadow: 3px 3px 0 #000; transition: transform .15s; }
+  .pop .ctrl button:hover { transform: rotate(-10deg) scale(1.08); }
+  .pop .count { font-variant-numeric: tabular-nums; font-weight: 800; }
+
+  .pop .deck { position: relative; height: clamp(420px, 62vh, 560px); cursor: grab; outline: none; touch-action: pan-y; }
+  .pop .deck:focus-visible { outline: 3px dashed var(--sun); outline-offset: 12px; border-radius: 12px; }
+  .pop .card { position: absolute; left: 0; top: 0; height: calc(100% - 40px); background: var(--cream); padding: 10px; border-radius: 18px; box-shadow: 0 18px 40px rgba(0,0,0,.35); transition: transform .45s cubic-bezier(.2,.9,.25,1.2), opacity .3s; transform-origin: 50% 90%; }
+  .pop .card img { height: 100%; width: auto; display: block; border-radius: 10px; }
+  .pop .card.fling { transform: translate(-60%, -30px) rotate(-22deg) !important; opacity: 0 !important; transition-duration: .26s; }
+  .pop .tape { position: absolute; top: -12px; left: 50%; width: 90px; height: 26px; translate: -50% 0; rotate: -4deg; background: rgba(255,210,31,.75); }
+  .pop .ph { height: 100%; aspect-ratio: 422/844; border-radius: 10px; padding: 24px; display: flex; flex-direction: column; gap: 10px; background: var(--tang); color: #000; }
+  .pop .card:nth-child(2n) .ph { background: var(--gum); }
+  .pop .card:nth-child(3n) .ph { background: var(--sun); }
+  .pop .ph .n { font-family: "Instrument Serif", serif; font-style: italic; font-size: 64px; line-height: 1; }
+  .pop .ph strong { font-size: 32px; letter-spacing: -.03em; margin-top: auto; line-height: 1; }
+  .pop .ph p { font-size: 15px; line-height: 1.45; }
+
+  .pop .foot { text-align: center; padding-bottom: 60px; }
+  .pop .foot a { color: var(--sun); font-weight: 800; font-size: 18px; }
+
+  @media (max-width: 800px) {
+    .pop .deck-wrap { grid-template-columns: 1fr; }
+    .pop .deck-wrap.flip .copy { order: 0; }
+    .pop .cut { display: none; }
+    .pop .hero { padding-top: 96px; }
+    .pop .burst { width: 88px; top: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pop .burst { animation: none; }
+    .pop .card { transition: none; }
+  }
+</style>

@@ -1,0 +1,200 @@
+---
+/**
+ * Vinyl — a record player sticker for the Acid lab hero (in the clock's old spot).
+ * Off by default. Click the record (or the label beside it) to play; click again to pause. While it
+ * plays, the record spins and the tonearm swings onto it.
+ *
+ * Sound comes from a YouTube video through the YouTube IFrame API. The API
+ * only loads when someone hovers, focuses or taps the record, so the page
+ * doesn't talk to YouTube until a visitor shows interest. The player itself
+ * is kept off-screen.
+ */
+export interface Props {
+  videoId?: string;
+  title?: string;
+  artist?: string;
+}
+const { videoId = "xakBzg5atsM", title = "rose water", artist = "massobeats" } = Astro.props;
+const grooves = Array.from({ length: 14 }, (_, i) => 40 + i * 4);
+---
+
+<div class="vinyl" data-vinyl data-video={videoId} data-title={title} data-artist={artist} data-state="off">
+  <button class="vinyl-disc" aria-pressed="false" aria-label={`Play ${title} by ${artist}`}>
+    <svg class="disc" viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="100" r="98" fill="#111113" />
+      {grooves.map((r) => <circle cx="100" cy="100" r={r} fill="none" stroke="rgba(255,255,255,.07)" stroke-width="1" />)}
+      <circle cx="100" cy="100" r="96" fill="none" stroke="#000" stroke-width="3" />
+      <!-- label -->
+      <circle cx="100" cy="100" r="34" fill="#c6ff3d" />
+      <circle cx="100" cy="100" r="30" fill="none" stroke="#ff3df2" stroke-width="3" />
+      <!-- "SIDE A" set along the label's curve, top and bottom -->
+      <path id="vinyl-label-arc" d="M 79 100 A 21 21 0 0 1 121 100" fill="none" />
+      <text font-family="Space Mono, monospace" font-weight="700" font-size="8" letter-spacing="1.5" fill="#000">
+        <textPath href="#vinyl-label-arc" startOffset="50%" text-anchor="middle">SIDE A</textPath>
+      </text>
+      <!-- the song name on the opposite side -->
+      <text font-family="Space Mono, monospace" font-weight="700" font-size="6.6" letter-spacing=".8" fill="#000" transform="rotate(180 100 100)">
+        <textPath href="#vinyl-label-arc" startOffset="50%" text-anchor="middle">{title.toUpperCase()}</textPath>
+      </text>
+      <circle cx="100" cy="100" r="3.5" fill="#0b0b0d" />
+    </svg>
+    <!-- light sheen stays still while the record turns under it -->
+    <svg class="sheen" viewBox="0 0 200 200" aria-hidden="true">
+      <defs>
+        <linearGradient id="vinyl-sheen" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity="0" />
+          <stop offset=".5" stop-color="#fff" stop-opacity=".16" />
+          <stop offset="1" stop-color="#fff" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+      <path d="M100 100 L30 20 A98 98 0 0 1 75 6 Z" fill="url(#vinyl-sheen)" />
+      <path d="M100 100 L170 180 A98 98 0 0 1 125 194 Z" fill="url(#vinyl-sheen)" />
+    </svg>
+  </button>
+
+  <svg class="arm" viewBox="0 0 100 200" aria-hidden="true">
+    <circle cx="70" cy="20" r="13" fill="#f4f4f0" stroke="#000" stroke-width="3" />
+    <circle cx="70" cy="20" r="5" fill="#ff3df2" />
+    <path d="M70 20 L58 120 L40 150" fill="none" stroke="#f4f4f0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="28" y="143" width="22" height="14" rx="3" fill="#ff3df2" stroke="#000" stroke-width="2" transform="rotate(-35 39 150)" />
+  </svg>
+
+  <button class="vinyl-tag" type="button">▶ Play a song</button>
+  <div class="vinyl-yt" aria-hidden="true"><div></div></div>
+</div>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector("[data-vinyl]");
+    if (!root) return;
+    const btn = root.querySelector(".vinyl-disc");
+    const tag = root.querySelector(".vinyl-tag");
+    const host = root.querySelector(".vinyl-yt > div");
+    const { video, title, artist } = root.dataset;
+    let player = null, ready = false, wantPlay = false, apiRequested = false;
+
+    const TEXT = {
+      off: "▶ Play a song",
+      loading: "Loading…",
+      playing: title,
+      paused: "❚❚ Paused",
+      error: "Can't play here",
+    };
+    const set = (state) => {
+      root.dataset.state = state;
+      tag.textContent = TEXT[state];
+      const on = state === "playing" || state === "loading";
+      btn.setAttribute("aria-pressed", String(on));
+      btn.setAttribute("aria-label", on ? `Pause ${title}` : `Play ${title} by ${artist}`);
+    };
+
+    const loadApi = () => {
+      if (apiRequested) return;
+      apiRequested = true;
+      const make = () => {
+        player = new YT.Player(host, {
+          videoId: video,
+          width: 200,
+          height: 200,
+          host: "https://www.youtube-nocookie.com",
+          playerVars: { controls: 0, disablekb: 1, playsinline: 1, rel: 0, fs: 0 },
+          events: {
+            onReady: () => { ready = true; if (wantPlay) player.playVideo(); },
+            onStateChange: (e) => {
+              if (e.data === 1) set("playing");
+              else if (e.data === 2) set("paused");
+              else if (e.data === 0) { wantPlay = false; set("off"); }
+              else if (e.data === 3 && wantPlay) set("loading");
+            },
+            onError: () => { wantPlay = false; set("error"); },
+          },
+        });
+      };
+      if (window.YT && window.YT.Player) return make();
+      const prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => { prev && prev(); make(); };
+      const s = document.createElement("script");
+      s.src = "https://www.youtube.com/iframe_api";
+      s.onerror = () => set("error");
+      document.head.append(s);
+    };
+
+    // Warm up only when someone shows interest
+    [btn, tag].forEach((el) => ["pointerenter", "focus", "touchstart"].forEach((ev) => el.addEventListener(ev, loadApi, { once: true, passive: true })));
+
+    const toggle = () => {
+      const s = root.dataset.state;
+      if (s === "playing" || s === "loading") {
+        wantPlay = false;
+        if (ready) player.pauseVideo();
+        set("paused");
+        return;
+      }
+      wantPlay = true;
+      if (ready) { player.playVideo(); set("loading"); }
+      else { set("loading"); loadApi(); }
+    };
+    // The record and the label beside it both play / pause
+    btn.addEventListener("click", toggle);
+    tag.addEventListener("click", toggle);
+  })();
+</script>
+
+<style is:global>
+  .acid .vinyl {
+    position: absolute;
+    right: clamp(40px, 10vw, 190px);
+    top: calc(4vh + 72px);
+    width: clamp(140px, 15vw, 220px);
+    aspect-ratio: 1;
+  }
+  .acid .vinyl-disc {
+    position: relative; display: block; width: 100%; height: 100%;
+    border: 0; padding: 0; border-radius: 50%; background: none; cursor: pointer;
+    filter: drop-shadow(8px 8px 0 var(--blue));
+    transition: transform .25s cubic-bezier(.2,.8,.2,1);
+  }
+  .acid .vinyl-disc:hover { transform: scale(1.04); }
+  .acid .vinyl-disc:active { transform: scale(.98); }
+  .acid .vinyl-disc:focus-visible { outline: 3px solid var(--lime); outline-offset: 6px; }
+  .acid .vinyl .disc, .acid .vinyl .sheen { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .acid .vinyl .disc { animation: vinyl-spin 1.8s linear infinite; animation-play-state: paused; }
+  .acid .vinyl[data-state="playing"] .disc { animation-play-state: running; }
+  @keyframes vinyl-spin { to { transform: rotate(360deg); } }
+
+  /* Tonearm: parked off the record, swings on while playing */
+  .acid .vinyl .arm {
+    position: absolute; right: -18%; top: -6%; width: 48%; height: 96%;
+    pointer-events: none; overflow: visible;
+    transform-box: view-box; transform-origin: 70px 20px;
+    transform: rotate(-26deg);
+    transition: transform .7s cubic-bezier(.4, 1.4, .5, 1);
+    filter: drop-shadow(4px 4px 0 rgba(0,0,0,.5));
+  }
+  .acid .vinyl[data-state="playing"] .arm,
+  .acid .vinyl[data-state="loading"] .arm { transform: rotate(8deg); }
+
+  .acid .vinyl-tag {
+    position: absolute; right: calc(100% - 24px); top: 56%; z-index: 1;
+    font-family: "Space Mono", monospace; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
+    background: #0b0b0d; color: var(--lime); border: 2px solid var(--lime); border-radius: 8px; padding: 6px 10px;
+    box-shadow: 4px 4px 0 var(--pink); transform: rotate(-6deg); cursor: pointer;
+    transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s;
+  }
+  .acid .vinyl-tag:hover { transform: rotate(-3deg) scale(1.06); box-shadow: 6px 6px 0 var(--pink); }
+  .acid .vinyl-tag:active { transform: rotate(-3deg) scale(.97); box-shadow: 2px 2px 0 var(--pink); }
+  .acid .vinyl-tag:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .acid .vinyl[data-state="playing"] .vinyl-tag { background: var(--lime); color: #000; }
+
+  /* Player stays off-screen; YouTube needs it at least 200×200 to play */
+  .acid .vinyl-yt { position: fixed; left: -10000px; top: 0; width: 200px; height: 200px; overflow: hidden; }
+
+  @media (max-width: 760px) {
+    .acid .vinyl { top: 84px; right: 28px; width: 110px; }
+    .acid .vinyl-tag { font-size: 10px; right: calc(100% - 16px); top: 24%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .acid .vinyl .disc { animation: none; }
+    .acid .vinyl .arm { transition: none; }
+  }
+</style>

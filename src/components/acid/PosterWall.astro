@@ -1,0 +1,60 @@
+---
+/**
+ * PosterWall — the GIFs and posters (the `bento` list) as a masonry wall:
+ * each piece keeps its shape, sits at a slight tilt and straightens on hover. Every piece opens the lightbox.
+ */
+import { getBento } from "../../data/ai-workflows";
+const bento = getBento();
+
+
+const PH = ["#3d5bff", "#ff3df2", "#c6ff3d"];
+const isVideo = (s?: string) => !!s && /\.(mp4|webm)$/i.test(s);
+const ratio = (b: (typeof bento)[number]) => (b.size === "big" ? "1/1" : b.kind === "poster" ? "3/4" : "4/3");
+// Pieces drawn bigger, growing from their top-left corner into the empty space
+// to their right and below. Layout doesn't change, so nothing else moves.
+const GROW = ["dosa dose branding"];
+const tilt = (i: number) => [-2.2, 1.6, -1, 2.4, -1.8, 1, -2.6, 1.8][i % 8];
+---
+
+<section class="bm-section">
+  <h2 class="section-label bm-title">Motion and visuals</h2>
+  <div class="bm-wall">
+    {bento.map((b, i) => (
+      <button class={`bm-pin${GROW.includes(b.title.toLowerCase()) ? " bm-grow" : ""}`} style={`--r:${tilt(i)}deg`} data-lb-group="bento" data-lb-index={i} aria-label={`Open ${b.title}`}>
+        <span class="bm-media" style={b.src ? undefined : `aspect-ratio:${ratio(b)}`}>
+          {b.src ? (
+            isVideo(b.src) ? <video src={b.src} autoplay muted loop playsinline aria-hidden="true" /> : <img src={b.src} alt={b.alt || b.title} loading="lazy" />
+          ) : (
+            <span class={`ph-block ph-${b.kind}`} style={`background:${PH[i % 3]}`}><span>{b.kind === "motion" ? "▶ Motion" : "Poster"}</span><strong>{b.title}</strong></span>
+          )}
+        </span>
+      </button>
+    ))}
+  </div>
+</section>
+
+<style is:global>
+  .acid .bm-section { padding: 0 var(--pad) 12vh; }
+  .acid .bm-title { padding: 0; margin-bottom: 40px; }
+
+  .acid .bm-wall { columns: 4 220px; column-gap: 22px; }
+  .acid .bm-pin { position: relative; display: block; width: 100%; margin: 0 0 26px; break-inside: avoid; border: 0; padding: 0; background: transparent; border-radius: 22px; cursor: zoom-in; transform: rotate(var(--r)); box-shadow: 0 14px 30px rgba(0,0,0,.45); transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s; }
+  .acid .bm-pin:hover, .acid .bm-pin:focus-visible { transform: rotate(0) scale(1.04); box-shadow: 0 0 0 3px var(--lime), 0 24px 60px rgba(198,255,61,.25); z-index: 2; outline: none; }
+  .acid .bm-media { position: relative; display: block; width: 100%; overflow: hidden; border-radius: inherit; }
+  /* same faint stroke over the media as the workflow frames */
+  .acid .bm-media::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1px solid rgba(255,255,255,.18); pointer-events: none; }
+  .acid .bm-media img, .acid .bm-media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* only with 4 columns, where the space next to and under it is free */
+  @media (min-width: 1100px) {
+    /* scaled 2×, so half the radius keeps the corners at 22px on screen */
+    .acid .bm-grow { border-radius: 11px; transform-origin: 0 0; transform: rotate(var(--r)) scale(2); z-index: 1; }
+    .acid .bm-grow:hover, .acid .bm-grow:focus-visible { transform: rotate(0) scale(2.04); }
+  }
+  @media (max-width: 760px) {
+    .acid .bm-wall { columns: 2; column-gap: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .acid .bm-pin { transition: none; }
+  }
+</style>

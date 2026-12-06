@@ -1,0 +1,72 @@
+---
+/**
+ * Portal — the "page changes completely" transition.
+ *
+ * Any link with data-portal="<color>" floods the screen with that color in a
+ * circle that grows from the click point, then navigates. The next page
+ * (if it also includes <Portal />) starts covered in the same color and
+ * peels it away, so the switch reads as one continuous move.
+ *
+ * Respects prefers-reduced-motion (plain navigation, no flood).
+ */
+---
+
+<script is:inline>
+  (() => {
+    const KEY = "portal-flood";
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Arrival: cover in the stored color, then peel away
+    try {
+      const raw = sessionStorage.getItem(KEY);
+      if (raw && !reduce) {
+        sessionStorage.removeItem(KEY);
+        const { color, x, y } = JSON.parse(raw);
+        const cover = document.createElement("div");
+        cover.style.cssText =
+          `position:fixed;inset:0;z-index:9999;pointer-events:none;background:${color};` +
+          `clip-path:circle(150% at ${x}% ${y}%)`;
+        document.documentElement.appendChild(cover);
+        requestAnimationFrame(() =>
+          cover
+            .animate(
+              [
+                { clipPath: `circle(150% at ${x}% ${y}%)` },
+                { clipPath: `circle(0% at 50% 50%)` },
+              ],
+              { duration: 700, delay: 120, easing: "cubic-bezier(.7,0,.2,1)", fill: "forwards" }
+            )
+            .finished.then(() => cover.remove())
+        );
+      }
+    } catch {}
+
+    // Departure: flood from the click point, then go
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest && e.target.closest("a[data-portal]");
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      if (reduce) return;
+      e.preventDefault();
+      const color = a.dataset.portal;
+      const x = (e.clientX / innerWidth) * 100 || 50;
+      const y = (e.clientY / innerHeight) * 100 || 50;
+      const flood = document.createElement("div");
+      flood.style.cssText = `position:fixed;inset:0;z-index:9999;background:${color}`;
+      document.documentElement.appendChild(flood);
+      flood
+        .animate(
+          [{ clipPath: `circle(0% at ${x}% ${y}%)` }, { clipPath: `circle(150% at ${x}% ${y}%)` }],
+          { duration: 650, easing: "cubic-bezier(.7,0,.2,1)", fill: "forwards" }
+        )
+        .finished.then(() => {
+          sessionStorage.setItem(KEY, JSON.stringify({ color, x, y }));
+          location.href = a.href;
+        });
+    });
+
+    // Back/forward cache: drop any leftover flood
+    addEventListener("pageshow", (e) => {
+      if (e.persisted) document.querySelectorAll("body ~ div, html > div").forEach((n) => n.remove());
+    });
+  })();
+</script>
