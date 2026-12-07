@@ -27,23 +27,29 @@ const revampedFlow = [
   { label: "Done", isTerminal: true },
 ];
 
-// — Previous experience screens —
+// — Previous experience screens (11 cropped frames, in flow order) —
 const previousExperience = [
-  {
-    img: "/case-studies/card-design-studio/prev-experience-1.png",
-  },
-  {
-    img: "/case-studies/card-design-studio/prev-experience-2.png",
-    caption: "Upload own image / Gallery",
-  },
-  {
-    img: "/case-studies/card-design-studio/prev-experience-3.png",
-    caption: "Uploading image & Adjust",
-  },
-  {
-    img: "/case-studies/card-design-studio/prev-experience-4.png",
-    caption: "Preview & Review",
-  },
+  { img: "/case-studies/card-design-studio/currentxp-1.png", caption: "Account summary" },
+  { img: "/case-studies/card-design-studio/currentxp-2.png", caption: "Landing" },
+  { img: "/case-studies/card-design-studio/currentxp-3.png", caption: "Choose image" },
+  { img: "/case-studies/card-design-studio/currentxp-4.png", caption: "Upload own image" },
+  { img: "/case-studies/card-design-studio/currentxp-5.png", caption: "Gallery" },
+  { img: "/case-studies/card-design-studio/currentxp-6.png", caption: "Image chosen" },
+  { img: "/case-studies/card-design-studio/currentxp-7.png", caption: "Uploading image" },
+  { img: "/case-studies/card-design-studio/currentxp-8.png", caption: "Adjust" },
+  { img: "/case-studies/card-design-studio/currentxp-9.png", caption: "Preview" },
+  { img: "/case-studies/card-design-studio/currentxp-10.png", caption: "Review T&C" },
+  { img: "/case-studies/card-design-studio/currentxp-11.png", caption: "Confirmation" },
+];
+
+// — Thoughts on the current design (was text inside the old screenshot) —
+const currentThoughts = ["Unnecessary steps", "Unclear path", "Filled with instructions"];
+
+// — Feature discovery —
+const featureDiscovery = [
+  { img: "/case-studies/card-design-studio/feature-discovery-app.jpeg", caption: "In-app" },
+  { img: "/case-studies/card-design-studio/feature-discovery-email.jpeg", caption: "Email" },
+  { img: "/case-studies/card-design-studio/feature-discovery-shipped.jpeg", caption: "Shipped email" },
 ];
 
 // — Card listing page explorations —
@@ -149,9 +155,9 @@ const successMetrics = [
         </section>
       </FadeIn>
 
-      <!-- ─────────── About (pb 72) ─────────── -->
+      <!-- ─────────── About (pb 36: half the usual gap to the cover animation) ─────────── -->
       <FadeIn>
-        <section class="px-4 pb-[72px] md:px-8">
+        <section class="px-4 pb-[36px] md:px-8">
           <div class="flex flex-col gap-3 md:flex-row md:gap-8 md:items-start">
             <div class="md:w-[280px] md:shrink-0">
               <TextBlock variant="section-title">About</TextBlock>
@@ -160,6 +166,27 @@ const successMetrics = [
               <TextBlock variant="body-lg">
                 A feature that lets users personalize the look of their debit and credit cards. They can either put their personal photo or choose a photo from Wells Fargo library. This feature is already live since 2013.
               </TextBlock>
+            </div>
+          </div>
+        </section>
+      </FadeIn>
+
+      <!-- ─────────── Cover animation: one frame wide (same 280px spacer + 3-column grid as Prototype / Feature discovery) ─────────── -->
+      <FadeIn>
+        <section class="px-4 pb-[72px] md:px-8">
+          <div class="flex flex-col gap-6 md:flex-row md:gap-8 md:items-start">
+            <div class="hidden md:block md:w-[280px] md:shrink-0" aria-hidden="true"></div>
+            <div class="md:flex-1 grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-8">
+              <video
+                src="/case-studies/card-design-studio/CDS-cover.webm"
+                class="col-span-2 block h-auto w-full self-start md:col-span-1"
+                autoplay
+                loop
+                muted
+                playsinline
+                preload="metadata"
+                aria-label="Card Design Studio cover animation"
+              ></video>
             </div>
           </div>
         </section>
@@ -174,7 +201,7 @@ const successMetrics = [
             </div>
             <div class="md:flex-1">
               <TextBlock variant="body-lg">
-                Card Design Studio was only available on desktop and &gt;60% users prefers to use mobile for banking with Wells Fargo.
+                Card Design Studio was only available on desktop, but more than 60% of users prefer to use mobile for banking with Wells Fargo.
               </TextBlock>
             </div>
           </div>
@@ -187,15 +214,28 @@ const successMetrics = [
           <div class="flex flex-col gap-10">
             <TextBlock variant="section-title" as="h3">Previous experience</TextBlock>
 
-            <div class="flex flex-col gap-0 w-full">
+            <!-- 4 across; the last row holds 3 frames, then the thoughts in column 4 -->
+            <div class="grid grid-cols-2 items-start gap-4 md:grid-cols-4 md:gap-6">
               {previousExperience.map((item) => (
-                <img
-                  src={item.img}
-                  alt={item.caption}
-                  class="block h-auto w-full"
-                  loading="lazy"
-                />
+                <div class="flex flex-col items-center gap-3">
+                  <p class="text-[12px] font-medium leading-[1.5] text-[#5a5a5a] text-center">
+                    {item.caption}
+                  </p>
+                  <img
+                    src={item.img}
+                    alt={item.caption}
+                    class="block h-auto w-full object-contain"
+                    loading="lazy"
+                  />
+                </div>
               ))}
+
+              <div class="col-span-2 flex flex-col gap-3 md:col-span-1">
+                <TextBlock variant="body-lg">Thoughts on the current design</TextBlock>
+                <ul class="flex flex-col gap-1 text-[16px] leading-[1.5] text-[#5a5a5a]">
+                  {currentThoughts.map((t) => <li>{t}</li>)}
+                </ul>
+              </div>
             </div>
           </div>
         </section>
@@ -306,6 +346,36 @@ const successMetrics = [
                 preload="metadata"
                 aria-label="Card Design Studio prototype, full flow from entry to success"
               ></video>
+            </div>
+          </div>
+        </section>
+      </FadeIn>
+    </div>
+
+    <!-- Feature discovery: same 280px label + 3-column frame grid as Prototype -->
+    <div class="mx-auto w-full max-w-[1280px]">
+      <!-- ─────────── Feature discovery (pb 72) ─────────── -->
+      <FadeIn>
+        <section class="px-4 pb-[72px] md:px-8">
+          <div class="flex flex-col gap-6 md:flex-row md:gap-8 md:items-start">
+            <div class="md:w-[280px] md:shrink-0">
+              <TextBlock variant="section-title" as="h3">Feature discovery</TextBlock>
+            </div>
+
+            <div class="md:flex-1 grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-8">
+              {featureDiscovery.map((item) => (
+                <div class="flex flex-col items-center gap-3">
+                  <img
+                    src={item.img}
+                    alt={`Feature discovery: ${item.caption}`}
+                    class="block h-auto w-full object-contain"
+                    loading="lazy"
+                  />
+                  <p class="text-[12px] leading-[1.5] text-[#5a5a5a] text-center">
+                    {item.caption}
+                  </p>
+                </div>
+              ))}
             </div>
           </div>
         </section>
