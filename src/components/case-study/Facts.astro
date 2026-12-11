@@ -1,0 +1,59 @@
+---
+/**
+ * Facts — the Role / Timeline / Platform row under the hero.
+ * Equal columns on the 12-column grid (4 facts = 3 cols each), no rule.
+ *   label  → label (12px uppercase)
+ *   value  → body  (20 / 14px)
+ *   sub    → body light, muted (optional second line)
+ *   href   → optional: value becomes a link (external links open in a new tab)
+ *   span   → optional: columns out of 12 on wide screens (2 | 3 | 4 | 6);
+ *            all items should add up to 12. Omit to split the row evenly.
+ */
+import TextBlock from "../TextBlock.astro";
+
+export interface Fact {
+  label: string;
+  value: string;
+  sub?: string;
+  href?: string;
+  span?: 2 | 3 | 4 | 6;
+}
+
+export interface Props {
+  items: Fact[];
+}
+
+const { items } = Astro.props;
+// Literal class names so Tailwind generates them
+const spanClass: Record<number, string> = {
+  2: "min-[900px]:col-span-2",
+  3: "min-[900px]:col-span-3",
+  4: "min-[900px]:col-span-4",
+  6: "min-[900px]:col-span-6",
+};
+const span = items.length >= 4 ? "min-[900px]:col-span-3" : items.length === 3 ? "min-[900px]:col-span-4" : "min-[900px]:col-span-6";
+---
+
+<dl class="cs-grid gap-y-6">
+  {items.map((f) => (
+    <div class:list={["col-span-12 min-[560px]:col-span-6 flex flex-col gap-2", f.span ? spanClass[f.span] : span]}>
+      <TextBlock variant="label" as="dt">{f.label}</TextBlock>
+      <TextBlock variant="body" as="dd">
+        {f.href ? (
+          <a
+            href={f.href}
+            target={f.href.startsWith("http") ? "_blank" : undefined}
+            rel={f.href.startsWith("http") ? "noopener" : undefined}
+            class="underline decoration-1 underline-offset-4 transition-colors hover:text-ink-1"
+          >
+            {f.value}
+            {f.href.startsWith("http") && <span class="sr-only"> (opens in a new tab)</span>}
+          </a>
+        ) : (
+          f.value
+        )}
+      </TextBlock>
+      {f.sub && <TextBlock variant="body" weight="light" as="dd" class="!text-ink-muted -mt-1">{f.sub}</TextBlock>}
+    </div>
+  ))}
+</dl>

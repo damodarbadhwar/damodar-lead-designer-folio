@@ -1,0 +1,32 @@
+---
+/**
+ * SplitSection — a section with its title on the left and the visuals on the right.
+ *
+ *   Desktop (≥900px):
+ *     Title     the rest of the row, never narrower than 256px so a 60px word ("Prototype") fits
+ *     Visuals   70% of the row (default slot); gives way first on narrow screens
+ *   Mobile: the title sits above the visuals.
+ *
+ * No eyebrow label: the title is the section's name ("Prototype").
+ */
+import FadeIn from "../FadeIn.astro";
+import TextBlock from "../TextBlock.astro";
+
+export interface Props {
+  title: string;
+  id?: string;
+}
+
+const { title, id } = Astro.props;
+---
+
+<FadeIn>
+  <section id={id} class="cs-wrap pt-[var(--cs-space-chapter)]">
+    <div class="grid grid-cols-1 gap-y-[var(--cs-space-block)] min-[900px]:grid-cols-[minmax(256px,1fr)_minmax(0,70%)] min-[900px]:gap-x-[var(--cs-col-gap)]">
+      <TextBlock variant="section-title" as="h2" class="self-start">{title}</TextBlock>
+      <div>
+        <slot />
+      </div>
+    </div>
+  </section>
+</FadeIn>

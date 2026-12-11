@@ -1,0 +1,62 @@
+---
+/**
+ * ImpactCards — the result / success metrics, placed right after the hero.
+ *
+ * Card anatomy (top → bottom):
+ *   label   label, 12px uppercase      "Acquisition target"   (optional)
+ *           ↕ 28px mobile / 36px desktop
+ *   value   statement, bold 40 / 28px  "1 million+ accounts"
+ *   note    body 20 / 14px             "within the first year of launch"
+ *
+ * Every card is black (--color-impact-dark): black is the only highlight colour.
+ * Cards sit on the 12-column grid: 3 cards = 4 cols each, 2 cards = 6 cols each.
+ * Optional default slot renders under the cards (e.g. assumptions, tracking list).
+ */
+import TextBlock from "../TextBlock.astro";
+
+export interface ImpactItem {
+  label?: string;
+  value: string;
+  note: string;
+}
+
+export interface Props {
+  items: ImpactItem[];
+  /** 60px section title */
+  title?: string;
+}
+
+const { items, title = "Impact" } = Astro.props;
+const hasDetails = Astro.slots.has("default");
+const span = items.length >= 3 ? "min-[900px]:col-span-4" : "min-[900px]:col-span-6";
+---
+
+<section aria-label={title}>
+  <TextBlock variant="section-title" class="mb-[var(--cs-space-block)]">{title}</TextBlock>
+  <div class="cs-grid gap-y-4">
+    {items.map((item) => {
+      return (
+        <div
+          class:list={[
+            "col-span-12 flex flex-col gap-7 rounded-[28px] p-6 md:gap-9 md:p-9",
+            span,
+            "bg-impact-dark text-white",
+          ]}
+        >
+          {item.label && (
+            <TextBlock variant="label" class="!text-white/70">{item.label}</TextBlock>
+          )}
+          <div class="flex flex-col gap-2 md:gap-3">
+            <TextBlock variant="statement">{item.value}</TextBlock>
+            <TextBlock variant="body" class="!text-white/75">{item.note}</TextBlock>
+          </div>
+        </div>
+      );
+    })}
+  </div>
+  {hasDetails && (
+    <div class="mt-6 flex flex-col gap-[var(--cs-space-block)] md:mt-8">
+      <slot />
+    </div>
+  )}
+</section>

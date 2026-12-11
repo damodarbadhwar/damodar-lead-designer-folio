@@ -1,0 +1,38 @@
+---
+/**
+ * BackToTop — floating "Go top" button, bottom-right.
+ * Hidden until the reader has scrolled 25% of the page; a click scrolls
+ * back to the top (instantly when the reader prefers reduced motion).
+ * While hidden it is `invisible`, so it is also out of the tab order.
+ */
+---
+
+<button
+  type="button"
+  data-back-to-top
+  aria-label="Go to the top of the page"
+  class="invisible fixed bottom-6 right-[var(--cs-gutter,24px)] z-40 inline-flex translate-y-3 items-center gap-2 rounded-full bg-ink-1 px-4 py-3 text-white opacity-0 shadow-[0_8px_24px_rgba(0,0,0,0.18)] transition-[opacity,transform,visibility] duration-300 hover:bg-ink-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-[shown]:visible data-[shown]:translate-y-0 data-[shown]:opacity-100 md:bottom-10"
+>
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <path d="M8 13V3M8 3L3.5 7.5M8 3l4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+  <span class="font-display text-[12px] font-bold uppercase leading-none tracking-[0.2em]">Go top</span>
+</button>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>("[data-back-to-top]");
+  if (button) {
+    const update = () => {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      button.toggleAttribute("data-shown", scrollable > 0 && window.scrollY / scrollable >= 0.25);
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+
+    button.addEventListener("click", () => {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    });
+  }
+</script>

@@ -1,0 +1,76 @@
+---
+/**
+ * CaseHero — full-screen cover image with the project title on top of it.
+ * Same layout on desktop and mobile: the image fills the whole viewport
+ * 75% of the viewport height (75svh); the nav floats at the top; the title sits
+ * bottom-left, starts at the left gutter and wraps at 40% of the image width.
+ *
+ * Images (art-directed, see the size guide in the case study plan):
+ *   image        desktop / tablet  — 2880 × 1800 (16:10), subject in the top-right
+ *   imageMobile  phones (<768px)   — 1170 × 2532 (9:19.5), subject in the top half
+ * Keep the bottom-left ~45% of the frame calm: the title and a dark gradient sit there.
+ *
+ * Usage:
+ *   <CaseHero title="Smart Start Banking: …" image="/…/hero-desktop.jpg" imageMobile="/…/hero-mobile.jpg" />
+ */
+import Nav from "../Nav.astro";
+import TextBlock from "../TextBlock.astro";
+
+export interface Props {
+  title: string;
+  image: string;
+  imageMobile?: string;
+  alt?: string;
+  /** CSS object-position for the desktop image, e.g. "70% 30%" */
+  position?: string;
+  /** CSS object-position for the mobile image */
+  positionMobile?: string;
+}
+
+const {
+  title,
+  image,
+  imageMobile,
+  alt = "",
+  position = "50% 50%",
+  positionMobile = "50% 30%",
+} = Astro.props;
+---
+
+<!-- Nav floats over the hero and stays pinned for the whole page (0-height sticky layer) -->
+<div class="cs-wrap sticky top-0 z-50 h-0">
+  <div class="pt-6">
+    <Nav />
+  </div>
+</div>
+
+<header class="relative h-[75svh] min-h-[480px] w-full overflow-hidden bg-impact-dark text-white">
+  <picture>
+    {imageMobile && <source media="(max-width: 767px)" srcset={imageMobile} />}
+    <img
+      src={image}
+      alt={alt}
+      class="cs-hero-img absolute inset-0 h-full w-full object-cover"
+      style={`--pos-d: ${position}; --pos-m: ${positionMobile};`}
+      loading="eager"
+      fetchpriority="high"
+    />
+  </picture>
+
+  <!-- Legibility: darken the bottom where the title sits -->
+  <div
+    aria-hidden="true"
+    class="absolute inset-0 bg-[linear-gradient(to_top,rgba(0,0,0,0.72)_0%,rgba(0,0,0,0.35)_35%,rgba(0,0,0,0)_65%)]"
+  ></div>
+
+  <div class="cs-wrap absolute inset-x-0 bottom-0 pb-[clamp(40px,6vw,88px)]">
+    <TextBlock variant="display" class="!text-white !text-wrap md:max-w-[40vw]">{title}</TextBlock>
+  </div>
+</header>
+
+<style>
+  .cs-hero-img { object-position: var(--pos-m); }
+  @media (min-width: 768px) {
+    .cs-hero-img { object-position: var(--pos-d); }
+  }
+</style>

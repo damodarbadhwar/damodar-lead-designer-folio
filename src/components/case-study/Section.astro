@@ -1,0 +1,53 @@
+---
+/**
+ * Section — the case study section frame. Full width (end to end) on the
+ * 1440 container; spacing comes from the fluid tokens in global.css.
+ *
+ *   LABEL                 ← label, 12px uppercase — the original section heading
+ *   Big bold title.       ← section-title, 60 / 40px
+ *   Lede paragraph(s)     ← slot="lede", body 20 / 14px, runs the full width
+ *   Content               ← default slot: images, tables, cards
+ *
+ *   gap above the section   --cs-space-chapter  (96 → 184px)
+ *   label → title           20px
+ *   title → lede            24 / 32px
+ *   header → content        --cs-space-block    (40 → 56px)
+ */
+import FadeIn from "../FadeIn.astro";
+import TextBlock from "../TextBlock.astro";
+
+export interface Props {
+  /** Small label above the title. Omit when the title already is the heading. */
+  eyebrow?: string;
+  title?: string;
+  id?: string;
+  as?: "h2" | "h3";
+  class?: string;
+}
+
+const { eyebrow, title, id, as = "h2", class: extra = "" } = Astro.props;
+
+const hasLede = Astro.slots.has("lede");
+const hasContent = Astro.slots.has("default");
+---
+
+<FadeIn>
+  <section id={id} class:list={["cs-wrap pt-[var(--cs-space-chapter)]", extra]}>
+    <header class="flex flex-col gap-5">
+      {eyebrow && <TextBlock variant="label">{eyebrow}</TextBlock>}
+      {title && <TextBlock variant="section-title" as={as}>{title}</TextBlock>}
+    </header>
+
+    {hasLede && (
+      <div class="mt-6 flex flex-col gap-4 md:mt-8">
+        <slot name="lede" />
+      </div>
+    )}
+
+    {hasContent && (
+      <div class="mt-[var(--cs-space-block)] flex flex-col gap-[var(--cs-space-block)]">
+        <slot />
+      </div>
+    )}
+  </section>
+</FadeIn>

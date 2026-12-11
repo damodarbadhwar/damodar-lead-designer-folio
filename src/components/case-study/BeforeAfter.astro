@@ -1,0 +1,64 @@
+---
+/**
+ * BeforeAfter — the "Interaction + Craft" split.
+ *
+ *   Text (cols 1–5)                  │ col 6 │  BEFORE TAG    AFTER TAG
+ *   sub-head + body (default slot)   │  air  │  [ screen ]    [ screen ]   (cols 7–12)
+ *
+ * Collapses to one column below 900px (text, then the two screens side by side).
+ * Each screen accepts { img } or { video } plus a caption, which becomes the tag.
+ * Captions sit in a shared row (top-aligned): if one wraps to 2 lines, the other keeps
+ * white space below it, so the two screens always start at the same height.
+ */
+import TextBlock from "../TextBlock.astro";
+
+interface Media {
+  img?: string;
+  video?: string;
+  caption: string;
+}
+
+export interface Props {
+  before: Media;
+  after: Media;
+  /** object-fit for the screens */
+  fit?: "contain" | "cover";
+}
+
+const { before, after, fit = "contain" } = Astro.props;
+const screens = [before, after];
+---
+
+<div class="cs-grid items-center gap-y-10">
+  <div class="col-span-12 flex flex-col gap-6 min-[900px]:col-span-5">
+    <slot />
+  </div>
+
+  <div class="col-span-12 grid grid-cols-2 gap-x-4 gap-y-3 md:gap-x-8 min-[900px]:col-span-6 min-[900px]:col-start-7">
+    {screens.map((s) => (
+      <figure class="m-0 row-span-2 grid grid-rows-subgrid items-start">
+        <TextBlock variant="label" as="figcaption" class="text-center">{s.caption}</TextBlock>
+        <div class="relative w-full aspect-[280/552]">
+          {s.video ? (
+            <video
+              src={s.video}
+              class:list={["absolute inset-0 h-full w-full", fit === "cover" ? "object-cover" : "object-contain"]}
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="metadata"
+            />
+          ) : (
+            <img
+              src={s.img}
+              alt=""
+              class:list={["absolute inset-0 h-full w-full", fit === "cover" ? "object-cover" : "object-contain"]}
+              loading="lazy"
+            />
+          )}
+        </div>
+      </figure>
+    ))}
+  </div>
+</div>

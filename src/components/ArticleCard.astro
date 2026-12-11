@@ -14,6 +14,8 @@ export interface Props {
   cta: string;
 }
 
+import TextBlock from "./TextBlock.astro";
+
 const { href, image, imageAlt, title, blurb, cta } = Astro.props;
 ---
 
@@ -38,11 +40,11 @@ const { href, image, imageAlt, title, blurb, cta } = Astro.props;
 
   <!-- Text -->
   <div class="flex min-w-0 flex-1 flex-col gap-4 px-6 pb-6 md:py-6">
-    <h3 class="text-body font-semibold text-ink-2">{title}</h3>
-    <p class="text-body text-ink-2">{blurb}</p>
+    <TextBlock variant="body" weight="bold" as="h3">{title}</TextBlock>
+    <TextBlock variant="body">{blurb}</TextBlock>
     <div class="pt-4">
       <span
-        class="inline-flex items-center gap-2 rounded-lg border border-ink-1 bg-surface-1 px-3 py-2.5 text-button font-medium text-ink-1"
+        class="inline-flex items-center gap-2 rounded-lg border border-ink-1 bg-surface-1 px-3 py-2.5 font-display text-[12px] font-bold leading-[1.5] text-ink-1"
       >
         {cta}
         <!-- Arrow up-right icon -->

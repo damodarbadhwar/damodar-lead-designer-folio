@@ -1,53 +1,34 @@
 ---
 /**
  * Case study — Smart Start Banking.
- * Pixel-perfect implementation of the Figma desktop (47:1705) + mobile designs.
  *
- * Layout follows the Figma container model:
- *   - Outer container: max-w-[1400px] centered
- *   - Mobile gutter: 16px (px-4) — matches Figma 393px frame
- *   - Desktop gutter: 60px (md:px-[60px]) — matches Figma 1280px frame
- *   - Two-column body sections: 280px label column + 32px gap + flex-1 content
- *
- * Section spacing rhythm — matches Figma section frame heights exactly:
- *   - Title:                pb-14 (56px)
- *   - Summary:              pb-14 (56px)
- *   - Hero:                 pb-14 (56px)
- *   - Overview:             pb-[72px]
- *   - Internal alignment:   pb-10 (40px) — short separator before next section
- *   - Comp study insights:  pb-6  (24px) — flows directly into table
- *   - Comp study table:     pb-[72px]
- *   - Refined brief:        pb-[72px]
- *   - My role text:         pb-10 (40px)
- *   - My role image:        pb-[72px]
- *   - Process intro:        pb-10 (40px)
- *   - Process plan:         pb-[72px]
- *   - Persona title:        pb-10 (40px)
- *   - Persona container:    pb-[72px]
- *   - Key wins title:       pb-10 (40px)
- *   - Each Win row:         pb-14 (56px)
- *   - Pushback title:       pb-10 (40px)
- *   - Each Pushback row:    pb-14 (56px) — last one pb-[72px]
- *   - Success metrics:      pb-[72px]
- *   - End of project:       py-10 (40px)
- *   - Next read:            py-[72px]
- *
- * All copy uses the <TextBlock> component (variant prop) so typography
- * stays in sync with the Figma "Text block" component.
+ * Built on the case study system (src/components/case-study), DM Sans only,
+ * sizes 60 / 40 / 20 / 12 (see TextBlock.astro):
+ *   - <CaseHero>: full-screen image, project title on top
+ *   - <Facts> → <ImpactCards> right after the hero
+ *   - <Section label title>: label = the original section heading,
+ *     full-width (end to end) on the 1440 container, fluid spacing tokens
+ *   - <Highlight> for the one statement the reader must not miss
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import Nav from "../../components/Nav.astro";
 import FadeIn from "../../components/FadeIn.astro";
 import SiteFooter from "../../components/SiteFooter.astro";
 import TextBlock from "../../components/TextBlock.astro";
-import MetaData from "../../components/MetaData.astro";
 import NumberedItem from "../../components/NumberedItem.astro";
+import Section from "../../components/case-study/Section.astro";
+import ImpactCards from "../../components/case-study/ImpactCards.astro";
+import Highlight from "../../components/case-study/Highlight.astro";
+import CaseHero from "../../components/case-study/CaseHero.astro";
+import BackToTop from "../../components/BackToTop.astro";
+import Facts from "../../components/case-study/Facts.astro";
+import BeforeAfter from "../../components/case-study/BeforeAfter.astro";
 
 // — Page meta —
 const summary = [
   { label: "ROLE", value: "Lead designer" },
   { label: "TIMELINE", value: "Sep 25 – Dec 25" },
   { label: "PLATFORM", value: "iOS, Android and web" },
+  { label: "LAUNCH", value: "Feb 2027" },
 ];
 
 // — Competitive study — key findings
@@ -147,21 +128,21 @@ const palettes = {
     goalBg: "bg-[#b2ebf2]",
     cellBg: "bg-[#e0f7fa]",
     border: "border-[#4dd0e1]",
-    title: "text-[#0092ca]",
+    title: "!text-[#0092ca]",
     outcomeBg: "bg-[#b2ebf2]",
   },
   orange: {
     goalBg: "bg-[#fdf7c8]",
     cellBg: "bg-[#fefce9]",
     border: "border-[#f6e155]",
-    title: "text-[#e38035]",
+    title: "!text-[#e38035]",
     outcomeBg: "bg-[#fdf7c8]",
   },
   green: {
     goalBg: "bg-[#dcedc8]",
     cellBg: "bg-[#f1f8e9]",
     border: "border-[#aed581]",
-    title: "text-[#558b2f]",
+    title: "!text-[#558b2f]",
     outcomeBg: "bg-[#dcedc8]",
   },
 } as const;
@@ -339,618 +320,337 @@ const successMetrics = [
 <BaseLayout
   title="Smart Start Banking — Damodar Badhwar"
   description="A digital-first bank account for kids ages 6–17. Wells Fargo case study."
+  font="display"
 >
-  <!-- Top container: 24px above nav, then nav, then 56px gap before title -->
-  <div class="mx-auto w-full max-w-[1400px] px-4 pt-6 md:px-[60px]">
-    <Nav />
-  </div>
-
   <article>
-    <!-- Top of page through "Core user" sits inside a 1280px container.
-         Sections below (Persona container, Key wins, etc.) get the wider 1400px. -->
-    <div class="mx-auto w-full max-w-[1280px]">
+    <!-- ─────────── Hero: full-screen image, title on top ─────────── -->
+    <CaseHero
+      title="Smart Start Banking: A digital-first bank account for kids"
+      image="/case-studies/smart-start-banking/hero.jpg"
+      alt="Smart Start Banking case study cover"
+    />
 
-    <!-- ─────────── Title (Figma 49:2819) ─────────── -->
-    <!-- pt-14 (56px) gap below nav, pb-14 (56px) below H1, px-4 / md:px-[60px] gutter -->
-    <FadeIn>
-      <header class="px-4 pt-14 pb-14 md:px-[60px]">
-        <h1
-          class="block w-full font-serif font-medium text-ink-3 leading-[1.2] text-[32px] tracking-[-0.64px] md:text-[56px] md:tracking-[-1.12px]"
-        >
-          Smart Start Banking: A digital-first bank account for kids
-        </h1>
-      </header>
-    </FadeIn>
-
-    <!-- ─────────── Summary metadata (Figma 47:1708 — pb 56) ─────────── -->
-    <FadeIn delay={80}>
-      <section class="px-4 pb-14 md:px-[60px]">
-        <div class="flex flex-wrap gap-x-8 gap-y-5 md:gap-x-16">
-          {summary.map((item) => (
-            <MetaData label={item.label} value={item.value} />
-          ))}
-        </div>
-      </section>
-    </FadeIn>
-
-    <!-- ─────────── Hero image (Figma 47:1712 — pb 56) ─────────── -->
-    <FadeIn delay={120}>
-      <section class="px-4 pb-14 md:px-[60px]">
-        <div class="overflow-hidden rounded-2xl bg-grey-200 aspect-[1160/434]">
-          <img
-            src="/case-studies/smart-start-banking/hero.jpg"
-            alt="Smart Start Banking case study cover"
-            class="h-full w-full object-cover"
-            loading="eager"
-          />
-        </div>
-      </section>
-    </FadeIn>
-
-    <!-- ─────────── Overview (Figma 47:1713 — pb 72) ─────────── -->
-    <FadeIn>
-      <section class="px-4 pb-[72px] md:px-[60px]">
-        <div class="flex flex-col gap-3 md:flex-row md:gap-8 md:items-start">
-          <div class="md:w-[280px] md:shrink-0">
-            <TextBlock variant="section-title">Overview</TextBlock>
-          </div>
-          <div class="md:flex-1">
-            <TextBlock variant="body-lg">
-              We're looking at the behind the scenes of designing a no-fee account for kids ages 6–17, opened and supervised by their parent. The core motivation for a parent is to watch their kid learn and practice the basics of money management.
-            </TextBlock>
-          </div>
-        </div>
-      </section>
-    </FadeIn>
-
-    <!-- ─────────── Internal alignment (Figma 47:1716 — pb 40) ─────────── -->
-    <FadeIn>
-      <section class="px-4 pb-10 md:px-[60px]">
-        <div class="flex flex-col gap-3 md:flex-row md:gap-8 md:items-start">
-          <div class="md:w-[280px] md:shrink-0">
-            <TextBlock variant="section-title">Internal alignment</TextBlock>
-          </div>
-          <div class="md:flex-1 flex flex-col gap-2">
-            <TextBlock variant="body-medium">
-              The business team proposed two products. Research narrowed them down to one.
-            </TextBlock>
-            <TextBlock variant="body">
-              Biz team wanted two products: Smart Start Banking for ages 6–17, and High School Checking for ages 17–24. The combined goal was to acquire ~9 million youths.
-            </TextBlock>
-          </div>
-        </div>
-      </section>
-    </FadeIn>
-
-    <!-- ─────────── Competitive study insights (Figma 47:1719 — pb 24) ─────────── -->
-    <FadeIn>
-      <section class="px-4 pb-6 md:px-[60px]">
-        <div class="rounded-2xl bg-surface-2 p-6 flex flex-col gap-4">
-          <TextBlock variant="body">
-            I studied the market landscape and three things became clear:
-          </TextBlock>
-          {keyFindings.map((finding, i) => (
-            <NumberedItem n={i + 1}>{finding}</NumberedItem>
-          ))}
-        </div>
-      </section>
-    </FadeIn>
-
-    <!-- ─────────── Competitive study table (Figma 47:1723 — pb 72) ─────────── -->
-    <FadeIn>
-      <section class="px-4 pb-[72px] md:px-[60px]">
-        <div class="-mx-4 md:mx-0 overflow-x-auto">
-          <div class="px-4 md:px-0 min-w-full">
-            <table class="w-full min-w-[1000px] border-separate border-spacing-0 rounded-2xl overflow-hidden border border-divider text-[12px] md:text-[13px] text-ink-2">
-              <thead>
-                <tr class="bg-surface-2">
-                  <th class="text-left font-semibold p-3 align-top w-[160px]">Feature</th>
-                  {compColumns.map((col) => (
-                    <th class="font-semibold p-3 align-top">
-                      <div class="flex flex-col items-center gap-3 text-center">
-                        <div class="h-12 w-12 rounded-md bg-white border border-divider overflow-hidden flex items-center justify-center">
-                          <img src={col.logo} alt={col.name + ' logo'} class="h-full w-full object-contain" loading="lazy" />
-                        </div>
-                        <span class="text-[13px] md:text-[14px] font-medium leading-[1.3] text-ink-2">{col.name}</span>
-                      </div>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {compRows.map((row) => (
-                  <tr>
-                    <td class="p-3 align-middle border-t border-divider font-medium bg-white">
-                      {row.feature}
-                    </td>
-                    {row.cells.map((cell) => {
-                      const v = cell.toLowerCase();
-                      return (
-                        <td class="p-3 align-middle border-t border-divider text-center bg-white">
-                          {v === "yes" ? (
-                            <img src="/case-studies/smart-start-banking/tick.svg" alt="Yes" class="inline-block h-5 w-5" />
-                          ) : v === "no" ? (
-                            <img src="/case-studies/smart-start-banking/cross.svg" alt="No" class="inline-block h-5 w-5" />
-                          ) : (
-                            cell
-                          )}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-    </FadeIn>
-
-    <!-- ─────────── Refined brief (Figma 47:1842 — pb 72) ─────────── -->
-    <FadeIn>
-      <section class="px-4 pb-[72px] md:px-[60px]">
-        <div class="flex flex-col gap-3 md:flex-row md:gap-8 md:items-start">
-          <div class="md:w-[280px] md:shrink-0">
-            <TextBlock variant="section-title">Refined brief</TextBlock>
-          </div>
-          <div class="md:flex-1 flex flex-col gap-4">
-            <TextBlock variant="body-lg">
-              Design Smart Start Banking with the following intent
-            </TextBlock>
-            {briefIntents.map((intent, i) => (
-              <NumberedItem n={i + 1} title={intent.title}>
-                {intent.body}
-              </NumberedItem>
-            ))}
-          </div>
-        </div>
-      </section>
-    </FadeIn>
-
-    <!-- ─────────── My role text (Figma 47:1847 — pb 40) ─────────── -->
-    <FadeIn>
-      <section class="px-4 pb-10 md:px-[60px]">
-        <div class="flex flex-col gap-3 md:flex-row md:gap-8 md:items-start">
-          <div class="md:w-[280px] md:shrink-0">
-            <TextBlock variant="section-title">My role &amp; team shape</TextBlock>
-          </div>
-          <div class="md:flex-1 flex flex-col gap-3">
-            <TextBlock variant="body">
-              My role spanned strategy, product design, vendor collaboration, and cross-functional alignment across three concurrent work streams and 10+ collaborators.<br />
-              Specifically, I designed the application journey and set the overall experience direction.
-            </TextBlock>
-            <TextBlock variant="body">
-              Collaborated across product, business, legal, content, accessibility, design systems, and engineering.
-            </TextBlock>
-          </div>
-        </div>
-      </section>
-    </FadeIn>
-
-    <!-- ─────────── My role image (Figma 47:1850 — pb 72) ─────────── -->
-    <FadeIn>
-      <section class="px-4 pb-[72px] md:px-[60px]">
-        <div class="overflow-hidden rounded-2xl bg-grey-200 aspect-[1160/416]">
-          <img
-            src="/case-studies/smart-start-banking/team.jpg"
-            alt="Team shape diagram"
-            class="h-full w-full object-cover"
-            loading="lazy"
-          />
-        </div>
-      </section>
-    </FadeIn>
-
-    <!-- ─────────── Process intro (Figma 47:1852 — pb 40) ─────────── -->
-    <FadeIn>
-      <section class="px-4 pb-10 md:px-[60px]">
-        <div class="flex flex-col gap-6">
-          <TextBlock variant="section-title">
-            Designing the process before designing the product
-          </TextBlock>
-          <div class="flex flex-col gap-3 max-w-[1040px]">
-            <TextBlock variant="body">
-              With three internal design teams, a vendor partner, and stakeholders across Legal, Business, and Engineering, misalignment was the biggest risk to the project. I structured discovery to prevent it.
-            </TextBlock>
-            <TextBlock variant="body">
-              The process had a deliberate shape: a pre-read to get everyone to the same starting point, a deep working session to build shared understanding, and a shorter follow-up to assign ownership and timelines. Every step had a specific output.
-            </TextBlock>
-          </div>
-        </div>
-      </section>
-    </FadeIn>
-
-    <!-- ─────────── Process plan (Figma 47:1855 — pb 72) ─────────── -->
-    <FadeIn>
-      <section class="px-4 pb-[72px] md:px-[60px]">
-        <div class="flex flex-col gap-4">
-          {processRows.map((row) => {
-            const p = palettes[row.palette as keyof typeof palettes];
-            return (
-              <div class="flex flex-col md:flex-row gap-2 md:gap-6 items-stretch">
-                <div class:list={[p.goalBg, "rounded-2xl flex items-center justify-center p-4 md:p-6 md:w-[130px] md:shrink-0"]}>
-                  <TextBlock variant="caption" class="text-center text-ink-2">
-                    {row.label}
-                  </TextBlock>
-                </div>
-                <div class="flex-1 flex flex-col md:flex-row overflow-hidden rounded-2xl">
-                  {row.cols.map((col, ci) => (
-                    <div class:list={[
-                      p.cellBg,
-                      "flex-1 flex flex-col gap-4 p-5 md:p-6",
-                      ci < row.cols.length - 1 ? `md:border-r border-solid ${p.border}` : "",
-                    ]}>
-                      {col.title && (
-                        <p class:list={[p.title, "text-[12px] font-semibold uppercase tracking-[-0.12px] leading-[1.2]"]}>
-                          {col.title}
-                        </p>
-                      )}
-                      <ul class="list-disc pl-5 flex flex-col gap-2 text-[14px] leading-[1.5] text-ink-2">
-                        {col.items.map((it) => <li>{it}</li>)}
-                      </ul>
-                      {col.duration && <TextBlock variant="body">{col.duration}</TextBlock>}
-                      {col.outcome && (
-                        <div class:list={[p.outcomeBg, "rounded-2xl p-4 flex flex-col gap-2 mt-auto"]}>
-                          <TextBlock variant="caption" class="text-ink-2">Why?</TextBlock>
-                          <TextBlock variant="body">{col.outcome}</TextBlock>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-    </FadeIn>
-
-    <!-- ─────────── Persona title (Figma 47:1896 — pb 40) ─────────── -->
-    <FadeIn>
-      <section class="px-4 pb-10 md:px-[60px]">
-        <TextBlock variant="section-title" as="h3">Core user</TextBlock>
-      </section>
-    </FadeIn>
-
-    <!-- ─────────── Persona container (Figma 47:1898 — pb 72) ─────────── -->
-    <FadeIn>
-      <section class="px-4 pb-[72px] md:px-[60px]">
-        <div class="rounded-2xl border border-divider overflow-hidden flex flex-col md:flex-row">
-          <div class="bg-white flex flex-col items-center md:items-stretch p-6 md:w-[400px] md:shrink-0">
-            <div class="rounded-xl overflow-hidden bg-grey-200 size-[200px] mx-auto">
-              <img
-                src="/case-studies/smart-start-banking/persona-mark-ethan.jpg"
-                alt="Photo of Mark and Ethan"
-                class="h-full w-full object-cover"
-                loading="lazy"
-              />
-            </div>
-            <div class="flex flex-col gap-2 pt-6 text-center md:text-left">
-              <div class="flex flex-col md:flex-row md:items-baseline gap-1 md:gap-2">
-                <h4 class="text-[20px] font-medium leading-[1.4] text-ink-2">Mark (42) &amp; Ethan (10)</h4>
-                <TextBlock variant="body">San Jose, CA</TextBlock>
-              </div>
-              <TextBlock variant="caption">Background</TextBlock>
-              <div class="text-[14px] leading-[1.5] text-ink-2 text-left">
-                <p class="font-semibold mb-2">Mark</p>
-                <ul class="list-disc pl-5 mb-3 flex flex-col gap-2">
-                  <li>Manages most of his finances digitally through mobile banking.</li>
-                  <li>Grew up using cash and paper checks, learned money management through trial and error.</li>
-                </ul>
-                <p class="font-semibold mb-2">Ethan</p>
-                <ul class="list-disc pl-5 flex flex-col gap-2">
-                  <li>Curious and becoming independent</li>
-                  <li>Gets a weekly allowance and occasional money for birthdays and holidays.</li>
-                  <li>Starting to understand that money runs out and choices matter.</li>
-                  <li>Notices that adults tap cards and use apps.</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          <div class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-1 bg-divider">
-            {personaCards.map((card) => (
-              <div class="bg-surface-2 p-6 flex flex-col gap-4">
-                <TextBlock variant="caption">{card.label}</TextBlock>
-                <div class="text-[14px] leading-[1.5] text-ink-2 flex flex-col gap-3">
-                  {card.sections.map((sec) => (
-                    <div>
-                      {sec.person && <p class="font-semibold mb-2">{sec.person}</p>}
-                      <ul class="list-disc pl-5 flex flex-col gap-2">
-                        {sec.items.map((item) => <li>{item}</li>)}
-                      </ul>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-    </FadeIn>
-
-    </div>
-    <!-- Wider 1400px container — Key wins + Pushbacks (mockup-heavy sections) -->
-    <div class="mx-auto w-full max-w-[1400px]">
-
-    <!-- ─────────── Key wins title (Figma 47:1922 — pb 40) ─────────── -->
-    <FadeIn>
-      <section class="px-4 pb-10 md:px-[60px]">
-        <TextBlock variant="section-title" as="h3">Key wins</TextBlock>
-      </section>
-    </FadeIn>
-
-    <!-- ─────────── Key wins (each Win-XX frame — pb 56) ─────────── -->
-    {keyWins.map((win) => (
+    <!-- ─────────── Facts → impact ─────────── -->
+    <div class="cs-wrap flex flex-col gap-[var(--cs-space-hero)] pt-[var(--cs-space-hero)]">
+      <FadeIn><Facts items={summary} /></FadeIn>
       <FadeIn>
-        <section class="px-4 pb-14 md:px-[60px]">
-          <div class="flex flex-col md:flex-row gap-8 items-start">
-            <!-- Mockups -->
-            <div class="flex items-center gap-4 self-center md:self-start">
-              <div class="flex flex-col items-center gap-4">
-                <div class="relative w-[140px] md:w-[280px] aspect-[280/552]">
-                  {(win.before as any).video ? (
-                    <video
-                      src={(win.before as any).video}
-                      class="absolute inset-0 h-full w-full object-contain"
-                      autoplay
-                      muted
-                      loop
-                      playsinline
-                      preload="metadata"
-                    />
-                  ) : (
-                    <img src={(win.before as any).img} alt="" class="absolute inset-0 h-full w-full object-cover" loading="lazy" />
-                  )}
-                </div>
-                <p class="text-[12px] leading-[1.5] text-[#5a5a5a] text-center w-[140px] md:w-[280px]">
-                  {win.before.caption}
-                </p>
+        <ImpactCards
+          items={successMetrics}
+        />
+      </FadeIn>
+    </div>
+
+    <!-- ─────────── Overview ─────────── -->
+    <Section eyebrow="Overview" title="A no-fee account where kids practice money, and parents watch them learn.">
+      <TextBlock slot="lede" variant="body">
+        We're looking at the behind the scenes of designing a no-fee account for kids ages 6–17, opened and supervised by their parent. The core motivation for a parent is to watch their kid learn and practice the basics of money management.
+      </TextBlock>
+    </Section>
+
+    <!-- ─────────── Internal alignment + competitive study ─────────── -->
+    <Section eyebrow="Internal alignment" title="The business team proposed two products. Research narrowed them down to one.">
+      <TextBlock slot="lede" variant="body">
+        Biz team wanted two products: Smart Start Banking for ages 6–17, and High School Checking for ages 17–24. The combined goal was to acquire ~9 million youths.
+      </TextBlock>
+
+      <div class="rounded-[28px] bg-surface-2 p-6 md:p-10 flex flex-col gap-6">
+        <TextBlock variant="body">
+          I studied the market landscape and three things became clear:
+        </TextBlock>
+        {keyFindings.map((finding, i) => (
+          <NumberedItem n={i + 1}>{finding}</NumberedItem>
+        ))}
+      </div>
+
+      <div class="cs-bleed overflow-x-auto">
+        <div class="min-w-full">
+          <table class="w-full min-w-[1000px] border-separate border-spacing-0 border-y border-divider font-display text-[14px] leading-[1.5] md:text-table text-ink-2">
+            <thead>
+              <tr class="bg-surface-2">
+                <th class="text-left font-bold p-4 pl-[var(--cs-gutter)] align-top w-[220px]">Feature</th>
+                {compColumns.map((col) => (
+                  <th class="font-bold p-4 align-top last:pr-[var(--cs-gutter)]">
+                    <div class="flex flex-col items-center gap-3 text-center">
+                      <div class="h-12 w-12 rounded-md bg-white border border-divider overflow-hidden flex items-center justify-center">
+                        <img src={col.logo} alt={col.name + ' logo'} class="h-full w-full object-contain" loading="lazy" />
+                      </div>
+                      <span class="font-bold leading-[1.3] text-ink-2">{col.name}</span>
+                    </div>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {compRows.map((row) => (
+                <tr>
+                  <td class="p-4 pl-[var(--cs-gutter)] align-middle border-t border-divider font-bold bg-white">
+                    {row.feature}
+                  </td>
+                  {row.cells.map((cell) => {
+                    const v = cell.toLowerCase();
+                    return (
+                      <td class="p-4 align-middle border-t border-divider text-center bg-white last:pr-[var(--cs-gutter)]">
+                        {v === "yes" ? (
+                          <img src="/case-studies/smart-start-banking/tick.svg" alt="Yes" class="inline-block h-5 w-5" />
+                        ) : v === "no" ? (
+                          <img src="/case-studies/smart-start-banking/cross.svg" alt="No" class="inline-block h-5 w-5" />
+                        ) : (
+                          cell
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </Section>
+
+    <!-- ─────────── Refined brief (highlight) ─────────── -->
+    <Highlight eyebrow="Refined brief">
+      Design Smart Start Banking with the following intent
+      <div slot="details" class="cs-grid gap-y-4 text-left">
+        {briefIntents.map((intent, i) => (
+          <div class="col-span-12 min-[900px]:col-span-6 rounded-2xl bg-white/10 p-6 md:p-8 flex flex-col gap-3">
+            <TextBlock variant="statement" weight="light" class="text-white/60">{String(i + 1).padStart(2, "0")}</TextBlock>
+            <TextBlock variant="body" weight="bold" class="!text-white">{intent.title}</TextBlock>
+            <TextBlock variant="body" class="!text-white/80">{intent.body}</TextBlock>
+          </div>
+        ))}
+      </div>
+    </Highlight>
+
+    <!-- ─────────── My role & team shape ─────────── -->
+    <Section eyebrow="My role & team shape" title="Three concurrent work streams. 10+ collaborators. One experience direction.">
+      <TextBlock slot="lede" variant="body">
+        My role spanned strategy, product design, vendor collaboration, and cross-functional alignment across three concurrent work streams and 10+ collaborators.<br />
+        Specifically, I designed the application journey and set the overall experience direction.
+      </TextBlock>
+      <TextBlock slot="lede" variant="body">
+        Collaborated across product, business, legal, content, accessibility, design systems, and engineering.
+      </TextBlock>
+      <div class="overflow-hidden rounded-[28px] bg-grey-200 aspect-[1160/416]">
+        <img
+          src="/case-studies/smart-start-banking/team.jpg"
+          alt="Team shape diagram"
+          class="h-full w-full object-cover"
+          loading="lazy"
+        />
+      </div>
+    </Section>
+
+    <!-- ─────────── Designing the process before designing the product ─────────── -->
+    <Section title="Designing the process before designing the product">
+      <TextBlock slot="lede" variant="body">
+        With three internal design teams, a vendor partner, and stakeholders across Legal, Business, and Engineering, misalignment was the biggest risk to the project. I structured discovery to prevent it.
+      </TextBlock>
+      <TextBlock slot="lede" variant="body">
+        The process had a deliberate shape: a pre-read to get everyone to the same starting point, a deep working session to build shared understanding, and a shorter follow-up to assign ownership and timelines. Every step had a specific output.
+      </TextBlock>
+
+      <div class="flex flex-col gap-4">
+        {processRows.map((row) => {
+          const p = palettes[row.palette as keyof typeof palettes];
+          return (
+            <div class="flex flex-col md:flex-row gap-2 md:gap-6 items-stretch">
+              <div class:list={[p.goalBg, "rounded-2xl flex items-center justify-center p-4 md:p-6 md:w-[150px] md:shrink-0"]}>
+                <TextBlock variant="label" class="text-center !text-ink-2">
+                  {row.label}
+                </TextBlock>
               </div>
-              <svg class="w-5 md:w-10 shrink-0" viewBox="0 0 40 22" fill="none" aria-hidden="true">
-                <path d="M0 11h36M28 2l10 9-10 9" stroke="#909090" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-              </svg>
-              <div class="flex flex-col items-center gap-4">
-                <div class="relative w-[140px] md:w-[280px] aspect-[280/552]">
-                  {(win.after as any).video ? (
-                    <video
-                      src={(win.after as any).video}
-                      class="absolute inset-0 h-full w-full object-contain"
-                      autoplay
-                      muted
-                      loop
-                      playsinline
-                      preload="metadata"
-                    />
-                  ) : (
-                    <img src={(win.after as any).img} alt="" class="absolute inset-0 h-full w-full object-cover" loading="lazy" />
-                  )}
-                </div>
-                <p class="text-[12px] leading-[1.5] text-[#5a5a5a] text-center w-[140px] md:w-[280px]">
-                  {win.after.caption}
-                </p>
+              <div class="flex-1 flex flex-col md:flex-row overflow-hidden rounded-2xl">
+                {row.cols.map((col, ci) => (
+                  <div class:list={[
+                    p.cellBg,
+                    "flex-1 flex flex-col gap-4 p-5 md:p-6",
+                    ci < row.cols.length - 1 ? `md:border-r border-solid ${p.border}` : "",
+                  ]}>
+                    {col.title && (
+                      <TextBlock variant="label" weight="bold" class={p.title}>
+                        {col.title}
+                      </TextBlock>
+                    )}
+                    <TextBlock variant="body" as="ul" class="list-disc pl-5 flex flex-col gap-2">
+                      {col.items.map((it) => <li>{it}</li>)}
+                    </TextBlock>
+                    {col.duration && <TextBlock variant="body">{col.duration}</TextBlock>}
+                    {col.outcome && (
+                      <div class:list={[p.outcomeBg, "rounded-2xl p-4 flex flex-col gap-2 mt-auto"]}>
+                        <TextBlock variant="label" class="!text-ink-2">Why?</TextBlock>
+                        <TextBlock variant="body">{col.outcome}</TextBlock>
+                      </div>
+                    )}
+                  </div>
+                ))}
               </div>
             </div>
+          );
+        })}
+      </div>
+    </Section>
 
-            <!-- Feature summary -->
-            <div class="flex-1 flex flex-col gap-6">
-              {win.features.map((f) => (
-                <div class="flex flex-col gap-1">
-                  <TextBlock variant="body-lg">{f.title}</TextBlock>
-                  <TextBlock variant="body">{f.body}</TextBlock>
-                  {f.list && (
-                    <ul class="list-disc pl-5 flex flex-col gap-2 text-[14px] leading-[1.5] text-ink-2 mt-2">
-                      {f.list.map((li) => <li>{li}</li>)}
-                    </ul>
-                  )}
-                  {f.after && (
-                    <div class="mt-2">
-                      <TextBlock variant="body">{f.after}</TextBlock>
-                    </div>
-                  )}
+    <!-- ─────────── Core user ─────────── -->
+    <Section eyebrow="Core user" title="A parent who wants visibility. A kid who wants ownership.">
+      <div class="cs-bleed border-y border-divider bg-divider flex flex-col gap-px md:flex-row">
+        <div class="bg-white flex flex-col items-center md:items-stretch p-6 md:w-[460px] md:shrink-0 md:pl-[var(--cs-gutter)]">
+          <div class="rounded-xl overflow-hidden bg-grey-200 size-[200px] mx-auto">
+            <img
+              src="/case-studies/smart-start-banking/persona-mark-ethan.jpg"
+              alt="Photo of Mark and Ethan"
+              class="h-full w-full object-cover"
+              loading="lazy"
+            />
+          </div>
+          <div class="flex flex-col gap-3 pt-6 text-center md:text-left">
+            <div class="flex flex-col md:flex-row md:items-baseline gap-1 md:gap-2">
+              <TextBlock variant="body" weight="bold" as="h4">Mark (42) &amp; Ethan (10)</TextBlock>
+              <TextBlock variant="body">San Jose, CA</TextBlock>
+            </div>
+            <TextBlock variant="label">Background</TextBlock>
+            <div class="text-left">
+              <TextBlock variant="body" weight="bold" class="mb-2">Mark</TextBlock>
+              <TextBlock variant="body" as="ul" class="list-disc pl-5 mb-4 flex flex-col gap-2">
+                <li>Manages most of his finances digitally through mobile banking.</li>
+                <li>Grew up using cash and paper checks, learned money management through trial and error.</li>
+              </TextBlock>
+              <TextBlock variant="body" weight="bold" class="mb-2">Ethan</TextBlock>
+              <TextBlock variant="body" as="ul" class="list-disc pl-5 flex flex-col gap-2">
+                <li>Curious and becoming independent</li>
+                <li>Gets a weekly allowance and occasional money for birthdays and holidays.</li>
+                <li>Starting to understand that money runs out and choices matter.</li>
+                <li>Notices that adults tap cards and use apps.</li>
+              </TextBlock>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-px bg-divider">
+          {personaCards.map((card) => (
+            <div class="bg-surface-2 p-6 md:p-8 md:even:pr-[var(--cs-gutter)] flex flex-col gap-4">
+              <TextBlock variant="label">{card.label}</TextBlock>
+              <div class="flex flex-col gap-4">
+                {card.sections.map((sec) => (
+                  <div>
+                    {sec.person && <TextBlock variant="body" weight="bold" class="mb-2">{sec.person}</TextBlock>}
+                    <TextBlock variant="body" as="ul" class="list-disc pl-5 flex flex-col gap-2">
+                      {sec.items.map((item) => <li>{item}</li>)}
+                    </TextBlock>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </Section>
+
+    <!-- ─────────── Key wins (Interaction + Craft split) ─────────── -->
+    <Section eyebrow="Key wins" title="Three proposals that made the journey feel lighter.">
+      {keyWins.map((win) => (
+        <BeforeAfter before={win.before as any} after={win.after as any}>
+          {win.features.map((f) => (
+            <div class="flex flex-col gap-2">
+              <TextBlock variant="body" weight="bold">{f.title}</TextBlock>
+              <TextBlock variant="body">{f.body}</TextBlock>
+            </div>
+          ))}
+        </BeforeAfter>
+      ))}
+    </Section>
+
+    <!-- ─────────── Proposals that were pushed back ─────────── -->
+    <Section eyebrow="Proposals that were pushed back" title="Not every proposal made it.">
+      {rejectedProposals.map((rp) => (
+        <BeforeAfter before={rp.before as any} after={rp.after as any}>
+          <div class="flex flex-col gap-2">
+            <TextBlock variant="body" weight="bold">{rp.feature.title}</TextBlock>
+            <TextBlock variant="body">{rp.feature.body}</TextBlock>
+          </div>
+          {rp.conversation && (
+            <div class="rounded-2xl overflow-hidden border border-divider">
+              {rp.conversation.map((c, i) => (
+                <div class:list={[
+                  "bg-surface-2 p-5 flex flex-col gap-2",
+                  i < rp.conversation!.length - 1 ? "border-b border-divider" : "",
+                ]}>
+                  <TextBlock variant="label">{c.speaker}</TextBlock>
+                  <TextBlock variant="body" italic>“{c.quote}”</TextBlock>
                 </div>
               ))}
             </div>
-          </div>
+          )}
+        </BeforeAfter>
+      ))}
+    </Section>
+
+    <!-- ─────────── End-to-end journey ─────────── -->
+    <Section eyebrow="End-to-end journey" title="The complete application flow.">
+      <div class="overflow-hidden rounded-[28px] bg-grey-200">
+        <img
+          src="/case-studies/smart-start-banking/end-to-end-journey.jpg"
+          alt="End-to-end journey of the Smart Start Banking application flow"
+          class="block h-auto w-full"
+          loading="lazy"
+        />
+      </div>
+    </Section>
+
+    <!-- ─────────── Parent's & kid's view ─────────── -->
+    <Section eyebrow="Parent’s & kid’s view" title="Parent’s view and kid’s view.">
+      <div class="overflow-hidden rounded-[28px] bg-grey-200">
+        <img
+          src="/case-studies/smart-start-banking/Parent-kid-view.jpg"
+          alt="Parent and kid views of Smart Start Banking"
+          class="block h-auto w-full"
+          loading="lazy"
+        />
+      </div>
+    </Section>
+
+    <!-- ─────────── End of project ─────────── -->
+    <FadeIn>
+      <div class="pt-[var(--cs-space-chapter)]">
+        <section class="w-full bg-surface-2 flex items-center justify-center gap-6 py-10">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 0L9.5 6.5L16 8L9.5 9.5L8 16L6.5 9.5L0 8L6.5 6.5L8 0Z" fill="#454545"/>
+          </svg>
+          <TextBlock variant="body" weight="bold">Thank you</TextBlock>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 0L9.5 6.5L16 8L9.5 9.5L8 16L6.5 9.5L0 8L6.5 6.5L8 0Z" fill="#454545"/>
+          </svg>
         </section>
-      </FadeIn>
-    ))}
-
-    <!-- ─────────── Pushbacks title (Figma 47:1983 — pb 40) ─────────── -->
-    <FadeIn>
-      <section class="px-4 pb-10 md:px-[60px]">
-        <TextBlock variant="section-title" as="h3">Proposals that were pushed back</TextBlock>
-      </section>
+      </div>
     </FadeIn>
 
-    <!-- ─────────── Pushbacks (Figma Pushback-XX — pb 56) ─────────── -->
-    {rejectedProposals.map((rp, idx) => (
-      <FadeIn>
-        <section class:list={["px-4 md:px-[60px]", idx === rejectedProposals.length - 1 ? "pb-[72px]" : "pb-14"]}>
-          <div class="flex flex-col md:flex-row gap-8 items-start">
-            <div class="flex items-center gap-4 self-center md:self-start">
-              <div class="flex flex-col items-center gap-4">
-                <div class="relative w-[140px] md:w-[280px] aspect-[280/552]">
-                  {(rp.before as any).video ? (
-                    <video
-                      src={(rp.before as any).video}
-                      class="absolute inset-0 h-full w-full object-contain"
-                      autoplay
-                      muted
-                      loop
-                      playsinline
-                      preload="metadata"
-                    />
-                  ) : (
-                    <img src={(rp.before as any).img} alt="" class="absolute inset-0 h-full w-full object-contain" loading="lazy" />
-                  )}
-                </div>
-                <p class="text-[12px] leading-[1.5] text-[#5a5a5a] text-center w-[140px] md:w-[280px]">
-                  {rp.before.caption}
-                </p>
-              </div>
-              <svg class="w-5 md:w-10 shrink-0" viewBox="0 0 40 22" fill="none" aria-hidden="true">
-                <path d="M0 11h36M28 2l10 9-10 9" stroke="#909090" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-              </svg>
-              <div class="flex flex-col items-center gap-4">
-                <div class="relative w-[140px] md:w-[280px] aspect-[280/552]">
-                  {(rp.after as any).video ? (
-                    <video
-                      src={(rp.after as any).video}
-                      class="absolute inset-0 h-full w-full object-contain"
-                      autoplay
-                      muted
-                      loop
-                      playsinline
-                      preload="metadata"
-                    />
-                  ) : (
-                    <img src={(rp.after as any).img} alt="" class="absolute inset-0 h-full w-full object-contain" loading="lazy" />
-                  )}
-                </div>
-                <p class="text-[12px] leading-[1.5] text-[#5a5a5a] text-center w-[140px] md:w-[280px]">
-                  {rp.after.caption}
-                </p>
-              </div>
-            </div>
-
-            <div class="flex-1 flex flex-col gap-6">
-              <div class="flex flex-col gap-1">
-                <TextBlock variant="body-lg">{rp.feature.title}</TextBlock>
-                <TextBlock variant="body">{rp.feature.body}</TextBlock>
-              </div>
-              {rp.conversation && (
-                <div class="rounded-2xl overflow-hidden border border-divider">
-                  {rp.conversation.map((c, i) => (
-                    <div class:list={[
-                      "bg-surface-2 p-4 flex flex-col gap-1",
-                      i < rp.conversation!.length - 1 ? "border-b border-divider" : "",
-                    ]}>
-                      <TextBlock variant="caption">{c.speaker}</TextBlock>
-                      <TextBlock variant="quote">“{c.quote}”</TextBlock>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
-      </FadeIn>
-    ))}
-
-    </div>
-    <!-- Back to 1280 — End-to-end journey + Success metrics -->
-    <div class="mx-auto w-full max-w-[1280px]">
-
-    <!-- ─────────── End-to-end journey title (pb 40) ─────────── -->
+    <!-- ─────────── Next read ─────────── -->
     <FadeIn>
-      <section class="px-4 pb-10 md:px-[60px]">
-        <TextBlock variant="section-title" as="h3">End-to-end journey</TextBlock>
-      </section>
-    </FadeIn>
-
-    <!-- ─────────── End-to-end journey image (pb 72) ─────────── -->
-    <FadeIn>
-      <section class="px-4 pb-[72px] md:px-[60px]">
-        <div class="overflow-hidden rounded-2xl bg-grey-200">
-          <img
-            src="/case-studies/smart-start-banking/end-to-end-journey.jpg"
-            alt="End-to-end journey of the Smart Start Banking application flow"
-            class="block h-auto w-full"
-            loading="lazy"
-          />
-        </div>
-      </section>
-    </FadeIn>
-
-    <!-- ─────────── Parent's & kid's view title (pb 40) ─────────── -->
-    <FadeIn>
-      <section class="px-4 pb-10 md:px-[60px]">
-        <TextBlock variant="section-title" as="h3">Parent’s &amp; kid’s view</TextBlock>
-      </section>
-    </FadeIn>
-
-    <!-- ─────────── Parent's & kid's view image (pb 72) ─────────── -->
-    <FadeIn>
-      <section class="px-4 pb-[72px] md:px-[60px]">
-        <div class="overflow-hidden rounded-2xl bg-grey-200">
-          <img
-            src="/case-studies/smart-start-banking/Parent-kid-view.jpg"
-            alt="Parent and kid views of Smart Start Banking"
-            class="block h-auto w-full"
-            loading="lazy"
-          />
-        </div>
-      </section>
-    </FadeIn>
-
-<!-- ─────────── Success metrics (Figma 47:2023 — pb 72) ─────────── -->
-    <FadeIn>
-      <section class="px-4 pb-[72px] md:px-[60px]">
-        <div class="flex flex-col gap-6 md:flex-row md:gap-8 md:items-start">
-          <div class="md:w-[280px] md:shrink-0">
-            <TextBlock variant="section-title">What success looks like</TextBlock>
-          </div>
-          <div class="md:flex-1 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-            {successMetrics.map((m) => (
-              <div class="rounded-xl bg-surface-2 p-6 flex flex-col gap-2">
-                <TextBlock variant="caption">{m.label}</TextBlock>
-                <TextBlock variant="stat-value">{m.value}</TextBlock>
-                <TextBlock variant="body">{m.note}</TextBlock>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-    </FadeIn>
-
-    </div>
-    <!-- End of project — full-bleed (no max-width wrapper) -->
-
-    <!-- ─────────── End of project (Figma 47:2038 — py 40) ─────────── -->
-    <FadeIn>
-      <section class="bg-surface-2 flex items-center justify-center gap-6 py-10 mx-4 md:mx-[60px] rounded-2xl">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="M8 0L9.5 6.5L16 8L9.5 9.5L8 16L6.5 9.5L0 8L6.5 6.5L8 0Z" fill="#454545"/>
-        </svg>
-        <TextBlock variant="section-title">Thank you</TextBlock>
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="M8 0L9.5 6.5L16 8L9.5 9.5L8 16L6.5 9.5L0 8L6.5 6.5L8 0Z" fill="#454545"/>
-        </svg>
-      </section>
-    </FadeIn>
-
-    <!-- Back to 1280 — Next read -->
-    <div class="mx-auto w-full max-w-[1280px]">
-
-    <!-- ─────────── Next read (Figma 47:2715 — py 72) ─────────── -->
-    <FadeIn>
-      <section class="px-4 pt-[72px] pb-[72px] md:px-[60px] flex flex-col gap-10">
-        <TextBlock variant="section-title">Next read</TextBlock>
+      <section class="cs-wrap pt-[var(--cs-space-block)] pb-[var(--cs-space-chapter)] flex flex-col gap-5">
+        <TextBlock variant="label">Next read</TextBlock>
         <a
           href="/work/card-design-studio"
-          class="rounded-2xl bg-surface-2 border border-divider overflow-hidden flex flex-col md:flex-row md:items-center gap-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(0,0,0,0.06)]"
+          class="rounded-[28px] bg-surface-2 border border-divider overflow-hidden flex flex-col md:flex-row md:items-stretch gap-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(0,0,0,0.06)]"
         >
-          <div class="bg-grey-200 w-full md:w-[300px] md:shrink-0 aspect-[300/187] overflow-hidden">
+          <div class="bg-grey-200 w-full md:w-[300px] md:shrink-0 aspect-[300/187] md:aspect-auto md:min-h-[187px] overflow-hidden">
             <img src="/projects/card-design-studio.jpg" alt="Modernizing Card Design Studio" class="h-full w-full object-cover" loading="lazy" />
           </div>
-          <div class="flex flex-col gap-1 px-6 pb-6 md:py-6 md:pr-6">
-            <TextBlock variant="body-semibold" as="h3">Card Design Studio</TextBlock>
+          <div class="flex flex-col gap-2 px-6 pb-6 md:py-6 md:pr-6">
+            <TextBlock variant="body" weight="bold" as="h3">Card Design Studio</TextBlock>
             <TextBlock variant="body">
               Enabling users to personalize the look and feel of their debit and credit cards
             </TextBlock>
             <div class="pt-6">
-              <span class="inline-flex items-center gap-2 rounded-lg bg-ink-1 px-3 py-2.5 text-[14px] font-medium leading-4 text-white">
-                View case-study
+              <span class="inline-flex items-center gap-2 rounded-lg bg-ink-1 px-3 py-2.5">
+                <TextBlock variant="caption" weight="bold" as="span" class="!text-white">View case-study</TextBlock>
               </span>
             </div>
           </div>
         </a>
       </section>
     </FadeIn>
-
-    </div>
   </article>
 
   <SiteFooter variant="case-study" />
+  <BackToTop />
 </BaseLayout>

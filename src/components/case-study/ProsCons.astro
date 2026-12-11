@@ -1,0 +1,56 @@
+---
+/**
+ * ProsCons — a short pros / cons list, e.g. under a design direction.
+ *
+ *   +  Pro text, one line each, muted body copy, wraps beside the icon
+ *   −  Con text
+ *
+ * - Icon sits in a narrow left column; text wraps beside it. No bullets.
+ * - Green + for pros, orange − for cons. Colour is not the only signal:
+ *   each item starts with visually hidden "Pro:" / "Con:" for screen readers,
+ *   and the icons differ in shape.
+ *
+ * Usage:
+ *   <ProsCons items={[{ type: "pro", text: "Clear" }, { type: "con", text: "Busy" }]} />
+ */
+import TextBlock from "../TextBlock.astro";
+
+export interface ProConItem {
+  type: "pro" | "con";
+  text: string;
+}
+
+export interface Props {
+  items: ProConItem[];
+  class?: string;
+}
+
+const { items, class: extra = "" } = Astro.props;
+---
+
+<ul role="list" class:list={["m-0 flex list-none flex-col gap-2 p-0", extra]}>
+  {items.map((item) => (
+    <li class="grid grid-cols-[16px_1fr] items-start gap-3">
+      <span
+        aria-hidden="true"
+        class:list={[
+          "mt-[3px] flex h-4 w-4 items-center justify-center md:mt-2",
+          item.type === "pro" ? "text-[#2e7d32]" : "text-[#c25e00]",
+        ]}
+      >
+        {item.type === "pro" ? (
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        ) : (
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M3 8h10" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        )}
+      </span>
+      <TextBlock variant="body" as="span" class="!text-ink-muted !leading-[1.6]">
+        <span class="sr-only">{item.type === "pro" ? "Pro:" : "Con:"} </span>{item.text}
+      </TextBlock>
+    </li>
+  ))}
+</ul>

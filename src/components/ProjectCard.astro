@@ -12,6 +12,8 @@ export interface Props {
   showcases: string[];
 }
 
+import TextBlock from "./TextBlock.astro";
+
 const { href, image, imageAlt, title, blurb, showcases } = Astro.props;
 ---
 
@@ -33,14 +35,14 @@ const { href, image, imageAlt, title, blurb, showcases } = Astro.props;
 
   <div class="flex flex-1 flex-col gap-4">
     <div class="flex flex-col gap-2 text-ink-2">
-      <h3 class="text-h5 font-medium">{title}</h3>
-      <p class="text-body">{blurb}</p>
+      <TextBlock variant="body" weight="bold" as="h3" class="!text-ink-1">{title}</TextBlock>
+      <TextBlock variant="body">{blurb}</TextBlock>
     </div>
 
     <!-- View case-study button -->
     <a
       href={href}
-      class="mt-auto inline-flex w-full items-center justify-center gap-2 rounded-lg bg-ink-1 p-3 text-button font-medium text-white transition-all duration-200 hover:bg-ink-3 hover:-translate-y-0.5 hover:shadow-[0_6px_16px_rgba(0,0,0,0.10)] md:w-auto md:self-start"
+      class="mt-auto inline-flex w-full items-center justify-center gap-2 rounded-lg bg-ink-1 p-3 font-display text-[12px] font-bold leading-[1.5] text-white transition-all duration-200 hover:bg-ink-3 hover:-translate-y-0.5 hover:shadow-[0_6px_16px_rgba(0,0,0,0.10)] md:w-auto md:self-start"
     >
       View case-study
     </a>
@@ -48,12 +50,12 @@ const { href, image, imageAlt, title, blurb, showcases } = Astro.props;
 
   <!-- Showcase tags -->
   <div class="flex flex-wrap items-center gap-2">
-    <span class="text-body text-ink-1">Showcases</span>
+    <TextBlock variant="body" as="span" class="!text-ink-1">Showcases</TextBlock>
     {showcases.map((tag) => (
       <span
-        class="inline-flex items-center rounded bg-grey-200 p-1 text-caption font-medium uppercase text-ink-1"
+        class="inline-flex items-center rounded bg-grey-200 px-2 py-1"
       >
-        {tag}
+        <TextBlock variant="label" as="span" class="!text-ink-1">{tag}</TextBlock>
       </span>
     ))}
   </div>

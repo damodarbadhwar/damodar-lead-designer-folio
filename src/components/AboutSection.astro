@@ -19,10 +19,10 @@
  *
  * Image: /public/footer-avatar.png
  */
-import SectionTitle from "./SectionTitle.astro";
+import TextBlock from "./TextBlock.astro";
 ---
 
-<section id="about" class="mt-10 md:mt-16">
+<section id="about">
   <!-- Mobile -->
   <div class="flex flex-col items-center md:hidden">
     <div class="relative h-[154px] w-[240px] overflow-hidden">
@@ -35,9 +35,9 @@ import SectionTitle from "./SectionTitle.astro";
       />
     </div>
 
-    <div class="flex w-full flex-col gap-6 bg-surface-2 px-4 pt-6 pb-3">
-      <SectionTitle>About me</SectionTitle>
-      <div class="flex flex-col gap-4 text-body leading-[1.5] text-ink-2">
+    <div class="flex w-full flex-col gap-6 bg-surface-2 px-[var(--cs-gutter)] pt-10 pb-10">
+      <TextBlock variant="section-title">About me</TextBlock>
+      <div class="flex flex-col gap-4 font-display text-[14px] leading-[1.6] text-ink-2">
         <p>
           Product designer with 11 years of experience designing consumer
           products at scale, specializing in optimizing high-traffic customer
@@ -58,11 +58,11 @@ import SectionTitle from "./SectionTitle.astro";
   <!-- Desktop -->
   <div class="hidden w-full overflow-hidden bg-surface-2 md:block">
     <div
-      class="relative mx-auto flex max-w-[1540px] items-center gap-10 px-[150px] py-8"
+      class="cs-wrap relative flex items-center gap-10 py-[var(--cs-space-block)]"
     >
-      <div class="flex max-w-[724px] flex-1 flex-col gap-6">
-        <SectionTitle>About me</SectionTitle>
-        <div class="flex flex-col gap-5 text-body text-ink-2">
+      <div class="flex flex-1 flex-col gap-6">
+        <TextBlock variant="section-title">About me</TextBlock>
+        <div class="flex flex-col gap-5 font-display text-[20px] leading-[1.5] text-ink-2">
           <p>
             Product designer with 11 years of experience designing consumer
             products at scale, specializing in optimizing high-traffic customer
@@ -84,7 +84,7 @@ import SectionTitle from "./SectionTitle.astro";
 
       <!-- Avatar — pinned to bottom-right of the centered container -->
       <div
-        class="pointer-events-none absolute bottom-0 right-[64px] h-[326px] w-[331px] overflow-hidden"
+        class="pointer-events-none absolute bottom-0 right-[var(--cs-gutter)] h-[326px] w-[331px] overflow-hidden"
       >
         <img
           src="/footer-avatar.png"

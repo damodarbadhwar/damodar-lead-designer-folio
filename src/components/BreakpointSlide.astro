@@ -1,10 +1,11 @@
 ---
 // One slide of the Breakpoint studio strip, rebuilt in HTML from the Claude Design artboards.
-// Everything is sized in design pixels via --u (= 1 design px), so a slide scales with its tile
-// and matches the 422 × 844 (or 600 × 844) artboard exactly.
+// Layout (padding, gaps, video, diagram) is sized in design pixels via --u (= 1 design px), so it
+// scales with its tile. Text uses the site's type styles (DM Sans: 12px uppercase label,
+// 28px bold title, 14 / 20px body), so the slides read like the rest of the page.
 interface Props {
   slide: {
-    width: number; // artboard width in design px (422, or 600 for the video slide)
+    width: number; // slide width in design px (500 for text slides, 797 for the video slide)
     offset: number; // x offset into the shared red-glow background that runs across all slides
     label?: string;
     title?: string; // big bold heading
@@ -16,7 +17,9 @@ interface Props {
 }
 const { slide } = Astro.props;
 
-// Glow blobs: [x, y, rx, ry] in the 2710 × 844 shared background.
+// Glow blobs: [x, y, rx, ry], drawn for the original 2710-wide strip and stretched to BG_W.
+const BG_W = 3297; // sum of all slide widths
+const sx = BG_W / 2710;
 const blobs = [
   [422, 640, 440, 560],
   [844, 780, 300, 380],
@@ -26,16 +29,16 @@ const blobs = [
 ];
 const px = (n: number) => `calc(${n} * var(--u))`;
 const glow = blobs
-  .map(([x, y, rx, ry]) => `radial-gradient(ellipse ${px(rx)} ${px(ry)} at ${px(x)} ${px(y)}, #2A66E8 0%, rgba(42,102,232,0.55) 35%, rgba(42,102,232,0) 75%)`)
+  .map(([x, y, rx, ry]) => `radial-gradient(ellipse ${px(rx * sx)} ${px(ry)} at ${px(x * sx)} ${px(y)}, #2A66E8 0%, rgba(42,102,232,0.55) 35%, rgba(42,102,232,0) 75%)`)
   .join(", ");
 const rootStyle = [
   `--u: calc(100cqw / ${slide.width})`,
   "background-color: #002A92",
   `background-image: ${glow}`,
-  `background-size: ${px(2710)} ${px(944)}`,
+  `background-size: ${px(BG_W)} ${px(944)}`,
   `background-position: ${px(-slide.offset)} 0`,
   "background-repeat: no-repeat",
-  "font-family: 'Inter Tight', system-ui, sans-serif",
+  "font-family: var(--font-display)",
 ].join("; ");
 
 const sparkle =
@@ -56,13 +59,13 @@ const tiles = [
     style={`padding: ${px(slide.centerTitle ? 56 : 44)} ${px(28)} 0; gap: ${px(14)}`}
   >
     {slide.label && (
-      <p class="m-0 w-full font-normal text-[#CFE6FF]" style={`font-size: ${px(26)}; line-height: ${px(30)}`}>{slide.label}</p>
+      <p class="m-0 w-full font-normal uppercase text-[12px] leading-[1.3] tracking-[0.2em] text-[#CFE6FF]">{slide.label}</p>
     )}
     {slide.title && (
-      <h4 class="m-0 w-full font-bold" style={`font-size: ${px(50)}; line-height: 1.15; letter-spacing: -0.04em`}>{slide.title}</h4>
+      <h4 class="m-0 w-full font-bold text-[28px] leading-[1.15] tracking-[-0.02em]">{slide.title}</h4>
     )}
     {slide.body && (
-      <p class="m-0 w-full font-light text-white" style={`font-family: Inter, sans-serif; font-size: ${px(28)}; line-height: 1.5`} set:html={slide.body} />
+      <p class="m-0 w-full font-normal text-white text-[14px] leading-[1.6] md:text-[20px] md:leading-[1.5]" set:html={slide.body} />
     )}
     {slide.diagram && (
       <div class="flex w-full items-start justify-start" style={`gap: ${px(10)}; margin-top: ${px(16)}`} role="img" aria-label="Figma skill, then Figma plugin">
@@ -70,14 +73,14 @@ const tiles = [
           <div class="flex items-center justify-center" style={`width: ${px(84)}; height: ${px(84)}; border-radius: ${px(26)}; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.32)`}>
             <svg aria-hidden="true" viewBox="0 0 256 256" fill="#FFFFFF" style={`width: ${px(42)}; height: ${px(42)}`}><path d={tiles[0].icon}></path></svg>
           </div>
-          <span class="text-center text-white" style={`font-size: ${px(28)}; line-height: ${px(32)}`}>{tiles[0].name}</span>
+          <span class="text-center text-white text-[14px] leading-[1.4] md:text-[16px]">{tiles[0].name}</span>
         </div>
         <svg aria-hidden="true" viewBox="0 0 256 256" fill="#CFE6FF" style={`width: ${px(26)}; height: ${px(26)}; margin-top: ${px(29)}; flex: 0 0 auto`}><path d={arrow}></path></svg>
         <div class="flex flex-col items-center" style={`gap: ${px(24)}`}>
           <div class="flex items-center justify-center" style={`width: ${px(84)}; height: ${px(84)}; border-radius: ${px(26)}; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.32)`}>
             <svg aria-hidden="true" viewBox="0 0 256 256" fill="#FFFFFF" style={`width: ${px(42)}; height: ${px(42)}`}><path d={tiles[1].icon}></path></svg>
           </div>
-          <span class="text-center text-white" style={`font-size: ${px(28)}; line-height: ${px(32)}`}>{tiles[1].name}</span>
+          <span class="text-center text-white text-[14px] leading-[1.4] md:text-[16px]">{tiles[1].name}</span>
         </div>
       </div>
     )}

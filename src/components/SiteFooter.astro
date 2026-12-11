@@ -12,10 +12,10 @@ interface Props {
 }
 const { variant = "home" } = Astro.props;
 
-const containerClass =
-  variant === "case-study"
-    ? "mx-auto w-full max-w-[1280px] px-4 md:px-[60px]"
-    : "mx-auto w-full max-w-[1540px] px-5 md:px-[150px]";
+// Both variants now share one container (.cs-wrap: 1440 max, fluid gutter);
+// the prop is kept so existing pages don't need to change.
+void variant;
+const containerClass = "cs-wrap";
 
 const links = [
   { label: "LinkedIn", href: "https://www.linkedin.com/in/damodarbadhwar/" },
@@ -24,7 +24,7 @@ const links = [
 ];
 ---
 
-<footer class="w-full bg-surface-2 py-6">
+<footer class="w-full bg-surface-2 pt-6 pb-24 md:pb-28"><!-- extra bottom room so the floating Go top button never covers the footer -->
   <div class:list={[containerClass, "flex flex-col items-center gap-4 md:flex-row md:items-center md:justify-between md:gap-0"]}>
     <!-- Footer links -->
     <ul class="flex flex-wrap items-center justify-center gap-2 md:gap-8">
@@ -34,7 +34,7 @@ const links = [
             href={link.href}
             target="_blank"
             rel="noopener"
-            class="inline-flex h-10 items-center gap-2 rounded-lg text-button font-medium text-ink-1 transition-colors duration-200 hover:bg-grey-200"
+            class="inline-flex h-10 items-center gap-2 rounded-lg font-display text-[14px] font-bold text-ink-1 md:text-[20px] transition-colors duration-200 hover:bg-grey-200"
           >
             {link.label}
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -44,7 +44,7 @@ const links = [
         </li>
       ))}
     </ul>
-    <p class="text-center text-body text-ink-3 md:text-right">
+    <p class="text-center font-display text-[14px] text-ink-3 md:text-right md:text-[20px]">
       Designed by judgement, coded using AI
     </p>
   </div>

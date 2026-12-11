@@ -2,7 +2,7 @@
 /**
  * NumberedItem — Figma "point-01" / list-item pattern.
  *
- * Numbered list item: 28px wide number column + content.
+ * Numbered list item: number in statement (40 / 28px, light) + body content.
  * Number is auto-padded to "01", "02", etc.
  *
  * Usage:
@@ -19,12 +19,12 @@ const { n, title } = Astro.props;
 const num = String(n).padStart(2, "0");
 ---
 
-<div class="flex items-start gap-2">
-  <p class="w-7 shrink-0 font-sans font-semibold leading-[21px] text-[#909090] text-[20px]">
+<div class="flex items-start gap-3 md:gap-5">
+  <TextBlock variant="statement" weight="light" class="w-10 shrink-0 text-[#909090] md:w-14">
     {num}
-  </p>
-  <div class="flex flex-1 flex-col gap-1">
-    {title && <TextBlock variant="body-semibold">{title}</TextBlock>}
+  </TextBlock>
+  <div class="flex flex-1 flex-col gap-1 pt-1 md:pt-2">
+    {title && <TextBlock variant="body" weight="bold">{title}</TextBlock>}
     <TextBlock variant="body"><slot /></TextBlock>
   </div>
 </div>

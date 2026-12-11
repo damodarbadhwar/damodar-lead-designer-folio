@@ -1,72 +1,85 @@
 ---
 /**
- * TextBlock — typography variants matching the Figma "Text block" component.
+ * TextBlock — the case study type system. DM Sans only.
  *
- * Use this for ANY text in case study pages so typography stays consistent
- * with the design system. Each variant maps 1:1 to a Figma text style.
+ * FOUR SIZES · THREE WEIGHTS
  *
- * Variants:
- *   h1            → Noto Serif Medium, 32 / 56px       (case study title)
- *   section-title → Noto Serif SemiBold Italic, 24 / 32px (Overview, My Role, etc.)
- *   body-lg       → Inter Regular, 16 / 20px           (intro paragraph)
- *   body          → Inter Regular, 14px                (default body)
- *   body-medium   → Inter Medium, 14px                 (lead-in summary)
- *   body-semibold → Inter SemiBold, 14px               (list item titles)
- *   caption       → Inter Medium uppercase, 12px       (card labels)
- *   meta-label    → Inter SemiBold uppercase, 12px #9b9b9b (summary metadata)
- *   stat-value    → Inter SemiBold, 28 / 32px          (success metric numbers)
- *   quote         → Inter Italic, 18 / 20px            (stakeholder quotes)
+ *   variant        desktop / mobile   default weight   used for
+ *   ────────────   ────────────────   ──────────────   ─────────────────────────────────────────────
+ *   display        60 / 40            bold             page title (on the full-screen hero)
+ *   section-title  60 / 40            bold             the statement under each section label
+ *   statement      40 / 28            bold             impact numbers, highlight band, quotes,
+ *                                                      numbers in lists (01, 02…)
+ *   body           20 / 14            regular          everything you read: paragraphs, lists,
+ *                                                      persona + process content, values, sub-heads
+ *                                                      (sub-heads use weight="bold")
+ *   table          16 / 14            regular          comparison table cells + headers
+ *                                                      (token: --text-table, utility text-table)
+ *   label          12 / 12            regular          UPPERCASE, 0.2em tracking: section labels,
+ *                                                      Role / Timeline / Platform, card labels
+ *   caption        12 / 12            regular          sentence case: image captions, table cells,
+ *                                                      buttons, flow chips
  *
- * Always pass content as the default slot.
+ *   weight prop: "light" (300) | "regular" (400) | "bold" (700) — works on every variant.
+ *   italic prop: for quotes.
+ *
+ * Text runs end to end: no max-width on any variant.
  */
+type Variant = "display" | "section-title" | "statement" | "body" | "table" | "label" | "caption";
+type Weight = "light" | "regular" | "bold";
+
 export interface Props {
-  variant?:
-    | "h1"
-    | "section-title"
-    | "body-lg"
-    | "body"
-    | "body-medium"
-    | "body-semibold"
-    | "caption"
-    | "meta-label"
-    | "stat-value"
-    | "quote";
+  variant?: Variant;
+  weight?: Weight;
+  italic?: boolean;
   class?: string;
   as?: keyof HTMLElementTagNameMap;
 }
 
-const { variant = "body", class: extra = "", as } = Astro.props;
+const { variant = "body", weight, italic = false, class: extra = "", as } = Astro.props;
 
-// Default tag per variant unless overridden
-const defaultTag: Record<string, keyof HTMLElementTagNameMap> = {
-  h1: "h1",
+const defaultTag: Record<Variant, keyof HTMLElementTagNameMap> = {
+  display: "h1",
   "section-title": "h2",
-  "body-lg": "p",
+  statement: "p",
   body: "p",
-  "body-medium": "p",
-  "body-semibold": "p",
+  table: "td",
+  label: "p",
   caption: "p",
-  "meta-label": "p",
-  "stat-value": "p",
-  quote: "p",
 };
 
-const Tag = (as ?? defaultTag[variant] ?? "p") as keyof HTMLElementTagNameMap;
-
-const variantClass: Record<string, string> = {
-  h1: "font-serif font-medium text-ink-3 leading-[1.2] text-[32px] tracking-[-0.64px] md:text-[56px] md:tracking-[-1.12px] max-w-[1080px]",
-  "section-title": "font-serif italic font-semibold text-ink-3 leading-[1.2] text-[24px] tracking-[-0.24px] md:text-[32px] md:tracking-[-0.32px]",
-  "body-lg": "font-sans text-ink-2 leading-[1.5] text-[16px] md:text-[20px]",
-  body: "font-sans text-ink-2 leading-[1.5] text-[14px]",
-  "body-medium": "font-sans font-medium text-ink-2 leading-[1.5] text-[14px]",
-  "body-semibold": "font-sans font-semibold text-ink-2 leading-[1.5] text-[14px]",
-  caption: "font-sans font-medium uppercase text-[#5a5a5a] leading-[1.5] text-[12px] tracking-[1.2px]",
-  "meta-label": "font-sans font-semibold uppercase text-[#9b9b9b] leading-[1.2] text-[12px] tracking-[-0.12px]",
-  "stat-value": "font-sans font-semibold text-ink-3 leading-[1.2] text-[28px] md:text-[32px]",
-  quote: "font-sans italic text-ink-2 leading-[1.5] text-[18px] md:text-[20px]",
+const defaultWeight: Record<Variant, Weight> = {
+  display: "bold",
+  "section-title": "bold",
+  statement: "bold",
+  body: "regular",
+  table: "regular",
+  label: "regular",
+  caption: "regular",
 };
+
+const weightClass: Record<Weight, string> = {
+  light: "font-light",
+  regular: "font-normal",
+  bold: "font-bold",
+};
+
+const variantClass: Record<Variant, string> = {
+  display: "font-display text-ink-1 text-[40px] leading-[1.05] tracking-[-0.03em] md:text-[60px] text-balance",
+  "section-title": "font-display text-ink-1 text-[40px] leading-[1.05] tracking-[-0.03em] md:text-[60px]",
+  statement: "font-display text-[28px] leading-[1.15] tracking-[-0.02em] md:text-[40px]",
+  body: "font-display text-ink-2 text-[14px] leading-[1.6] md:text-[20px] md:leading-[1.5]",
+  table: "font-display text-ink-2 text-[14px] leading-[1.5] md:text-table",
+  label: "font-display uppercase text-ink-muted text-[12px] leading-[1.3] tracking-[0.2em]",
+  caption: "font-display text-ink-muted text-[12px] leading-[1.5]",
+};
+
+const Tag = (as ?? defaultTag[variant]) as keyof HTMLElementTagNameMap;
 ---
 
-<Tag class:list={[variantClass[variant], extra]}>
+<Tag
+  class:list={[variantClass[variant], weightClass[weight ?? defaultWeight[variant]], italic && "italic", extra]}
+  data-type={variant}
+>
   <slot />
 </Tag>

@@ -5,11 +5,14 @@ import Portal from "../components/Portal.astro";
 export interface Props {
   title?: string;
   description?: string;
+  /** "display" sets the whole page (nav + footer included) in DM Sans — used by case studies */
+  font?: "sans" | "display";
 }
 
 const {
   title = "Damodar Badhwar, Senior Product Designer",
   description = "Leading design for customer acquisition and growth at Wells Fargo.",
+  font = "sans",
 } = Astro.props;
 ---
 
@@ -32,7 +35,7 @@ const {
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Inter+Tight:wght@400;700&family=Noto+Serif:ital,wght@0,400;0,700;1,600&family=Space+Mono:wght@700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300;1,9..40,400&family=Inter:wght@300;400;500;600;700&family=Inter+Tight:wght@400;700&family=Noto+Serif:ital,wght@0,400;0,700;1,600&family=Space+Mono:wght@700&display=swap"
       rel="stylesheet"
     />
 
@@ -41,7 +44,7 @@ const {
     <!-- Color-flood page transition for links with data-portal (AI experiments toggle) -->
     <Portal />
   </head>
-  <body class="bg-surface-1 text-ink-2 font-sans antialiased">
+  <body class:list={["bg-surface-1 text-ink-2 antialiased", font === "display" ? "font-display" : "font-sans"]}>
     <slot />
   </body>
 </html>

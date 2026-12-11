@@ -1,0 +1,31 @@
+---
+/**
+ * PullQuote — a customer or stakeholder quote pulled out of the story.
+ *
+ *   │ “Quote text”            ← statement, light, 40 / 28px (quotes sit on the 40 size)
+ *   │ — Attribution           ← body, muted
+ *
+ * 2px accent rule on the left marks it as a quote. Pass the quote without
+ * quotation marks; the component adds curly quotes.
+ *
+ * Usage:
+ *   <PullQuote cite="Customer on r/WellsFargoBank">I'm convinced only photos…</PullQuote>
+ */
+import TextBlock from "../TextBlock.astro";
+
+export interface Props {
+  /** Who said it, without the leading dash */
+  cite: string;
+}
+
+const { cite } = Astro.props;
+---
+
+<figure class="m-0 flex flex-col gap-4 border-l-2 border-accent pl-5 md:gap-6 md:pl-10">
+  <blockquote class="m-0">
+    <TextBlock variant="statement" weight="light" class="text-ink-1">“<slot />”</TextBlock>
+  </blockquote>
+  <figcaption>
+    <TextBlock variant="body" as="span" class="!text-ink-muted">— {cite}</TextBlock>
+  </figcaption>
+</figure>

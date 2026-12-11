@@ -8,7 +8,8 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Nav from "../components/Nav.astro";
 import Hero from "../components/Hero.astro";
-import SectionTitle from "../components/SectionTitle.astro";
+import TextBlock from "../components/TextBlock.astro";
+import BackToTop from "../components/BackToTop.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import ArticleCard from "../components/ArticleCard.astro";
 import AboutSection from "../components/AboutSection.astro";
@@ -20,15 +21,6 @@ import BreakpointSlide from "../components/BreakpointSlide.astro";
 // — Content —
 const projects = [
   {
-    href: "/work/smart-start-banking",
-    image: "/projects/smart-start-banking.jpg",
-    imageAlt: "Family using laptop together — Smart start banking case study cover",
-    title: "Smart start banking",
-    blurb:
-      "A bank account for kids ages 6-17. An opportunity to serve ~6 million kids, building a pipeline of future primary banking customers.",
-    showcases: ["Navigating ambiguity", "Leadership"],
-  },
-  {
     href: "/work/card-design-studio",
     image: "/projects/card-design-studio.jpg",
     imageAlt: "Mobile screens showing Card Design Studio personalization flow",
@@ -36,6 +28,15 @@ const projects = [
     blurb:
       "Enabling users to personalize the look and feel of their debit and credit cards.",
     showcases: ["Craft", "Navigating ambiguity"],
+  },
+  {
+    href: "/work/smart-start-banking",
+    image: "/projects/smart-start-banking.jpg",
+    imageAlt: "Family using laptop together — Smart start banking case study cover",
+    title: "Smart start banking",
+    blurb:
+      "A bank account for kids ages 6-17. An opportunity to serve ~6 million kids, building a pipeline of future primary banking customers.",
+    showcases: ["Navigating ambiguity", "Leadership"],
   },
 ];
 
@@ -62,61 +63,69 @@ const writings = [
 
 // Breakpoint studio strip below Proud projects.
 // Every slide is rebuilt in HTML from the Claude Design artboards (see BreakpointSlide.astro).
-// `width` is the artboard width (every tile shares one height, so width follows the artboard's shape).
+// `width` is the slide width in design px (every tile shares one height). Text slides are 500 wide,
+// stretched from the 422 artboards so the site's 20px body text fits.
 // `offset` is where the slide sits in the shared red-glow background that runs across the strip.
 // Every slide shares the video slide's height (201 + 689 video + 54).
 const slideHeight = 944;
 const breakpointStudio = [
   {
-    width: 422, offset: 0,
+    width: 500, offset: 0,
     label: "Background",
     body: "As part of hand-off, designers are expected to create 7 breakpoints for every mobile screen. Until early 2026, I did all of it by hand.<br><br>Then Figma agents became capable of handling this, and I only needed to review and tweak the results.<br><br>But once Figma monetized its agentic features, every run cost a lot of credits.",
   },
   {
-    width: 422, offset: 422,
+    width: 500, offset: 500,
     label: "Pivot",
     body: "I reached out to an AI specialist, with the goal of making the skill more efficient.<br><br>That's where I learned a Figma plugin could do the same job without burning credits.<br><br>Several iterations later, the plugin was giving me accurate results too.",
     diagram: true,
   },
   {
-    width: 797, offset: 844, // video is 689 wide; slide is sized to hold it
+    width: 797, offset: 1000, // video is 689 wide; slide is sized to hold it
     title: "See it in action",
     centerTitle: true,
     video: "/breakpoint-studio/bp-plugin-demo.webm",
   },
   {
-    width: 422, offset: 1444,
+    width: 500, offset: 1797,
     label: "Impact",
     title: "Hand-off ready in 1 day instead of 3 days",
     body: "A 10-screen flow across all seven breakpoints used to take 3 days. With the plugin, it takes about a day including tweaks.<br>All of the goodness with 0 credits.",
   },
   {
-    width: 422, offset: 1866,
+    width: 500, offset: 2297,
     label: "Future",
     title: "Scaling across teams",
     body: "Demoed to three pods; now measuring productivity and satisfaction.",
   },
   {
-    width: 422, offset: 2288,
+    width: 500, offset: 2797,
     label: "Limitations",
     body: "The plugin works with references.<br>A completely new layout means training it again, which costs credits.<br><br>Designs still need about 10% manual tweaking before hand-off.",
   },
 ];
 ---
 
-<BaseLayout>
+<BaseLayout font="display">
   <!-- AI experiments switch, top-right (off here; on in /ai-mode/acid) -->
   <AIToggle />
 
-  <!-- Hero — pill nav nested inside via slot so it scrolls with the gradient -->
+  <!-- Pill nav: 0-height sticky layer over the hero; hides on scroll down, returns on scroll up -->
+  <div class="cs-wrap sticky top-0 z-50 flex h-0 justify-start sm:justify-center">
+    <div class="w-full pt-6 sm:w-auto">
+      <Nav active="home" />
+    </div>
+  </div>
+
+  <!-- Hero — the slot holds a spacer the height of the nav -->
   <Hero>
-    <Nav slot="nav" active="home" />
+    <div slot="nav" class="h-[52px] sm:h-[58px]" aria-hidden="true"></div>
   </Hero>
 
   <!-- Proud projects -->
-  <section class="mx-auto w-full max-w-[1540px] px-5 pb-16 md:px-[150px] md:pb-24">
+  <section class="cs-wrap pb-[var(--cs-space-chapter)]">
     <FadeIn>
-      <SectionTitle class="mb-8 md:mb-10">Proud projects</SectionTitle>
+      <TextBlock variant="section-title" class="mb-[var(--cs-space-block)]">Proud projects</TextBlock>
     </FadeIn>
     <div class="flex flex-col items-stretch gap-8 md:flex-row md:gap-6">
       {projects.map((p, i) => (
@@ -128,21 +137,21 @@ const breakpointStudio = [
   </section>
 
   <!-- AI workflows — Breakpoint studio card: tinted, bordered, 24px padding, image strip that scrolls sideways if needed -->
-  <section class="mx-auto w-full max-w-[1540px] px-5 pb-16 md:px-[150px] md:pb-24">
+  <section class="cs-wrap pb-[var(--cs-space-chapter)]">
     <FadeIn>
-      <SectionTitle class="mb-8 md:mb-10">AI-assisted workflows</SectionTitle>
+      <TextBlock variant="section-title" class="mb-[var(--cs-space-block)]">AI-assisted workflows</TextBlock>
     </FadeIn>
     <FadeIn delay={100}>
       <div class="flex flex-col gap-6 overflow-hidden rounded-xl border border-divider bg-surface-2 p-6 md:rounded-2xl">
         <div class="flex flex-col gap-2 text-ink-2">
-          <h3 class="text-h5 font-medium">Breakpoint studio</h3>
-          <p class="text-body">A Figma plugin that generates desktop &amp; tablet breakpoints from a mobile.</p>
+          <TextBlock variant="body" weight="bold" as="h3">Breakpoint studio</TextBlock>
+          <TextBlock variant="body">A Figma plugin that generates desktop &amp; tablet breakpoints from a mobile.</TextBlock>
         </div>
         <!-- Bleeds past the 24px padding so images scroll to the card edge; scroll-px keeps the 24px inset at rest -->
         <div class="-mx-6 flex items-start snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto px-6">
           {breakpointStudio.map((item) => (
             <div
-              class="relative shrink-0 snap-start overflow-hidden rounded-xl bg-[#002A92] [--th:min(148vw,558px)] md:rounded-2xl md:[--th:474px] lg:[--th:516px]"
+              class="relative shrink-0 snap-start overflow-hidden rounded-xl bg-[#002A92] [--th:min(148vw,558px)] md:rounded-2xl md:[--th:516px]"
               style={`aspect-ratio: ${item.width} / ${slideHeight}; height: calc(var(--th) * ${slideHeight / 844}); container-type: inline-size`}
             >
               <BreakpointSlide slide={item} />
@@ -154,9 +163,9 @@ const breakpointStudio = [
   </section>
 
   <!-- Community -->
-  <section class="mx-auto w-full max-w-[1540px] px-5 pb-16 md:px-[150px] md:pb-24">
+  <section class="cs-wrap pb-[var(--cs-space-chapter)]">
     <FadeIn>
-      <SectionTitle class="mb-8 md:mb-10">Community</SectionTitle>
+      <TextBlock variant="section-title" class="mb-[var(--cs-space-block)]">Community</TextBlock>
     </FadeIn>
     <div class="flex flex-col gap-6">
       {writings.map((a, i) => (
@@ -173,4 +182,5 @@ const breakpointStudio = [
   </FadeIn>
 
   <SiteFooter />
+  <BackToTop />
 </BaseLayout>

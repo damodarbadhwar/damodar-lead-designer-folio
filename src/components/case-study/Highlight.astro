@@ -1,0 +1,40 @@
+---
+/**
+ * Highlight — a full-width colored band for the ONE statement a reader must
+ * not miss: "How might we…", the refined brief, the opportunity.
+ *
+ *   LABEL                 ← label, 12px (the original section heading)
+ *   Statement             ← statement, regular, 40 / 28px (default slot)
+ *   [ optional details ]  ← slot="details"
+ *
+ * Always black (--color-impact-dark): black is the only highlight colour.
+ */
+import FadeIn from "../FadeIn.astro";
+import TextBlock from "../TextBlock.astro";
+
+export interface Props {
+  /** Small label above the statement. Optional. */
+  eyebrow?: string;
+}
+
+const { eyebrow } = Astro.props;
+const hasDetails = Astro.slots.has("details");
+---
+
+<FadeIn>
+  <section class="cs-wrap pt-[var(--cs-space-chapter)]">
+    <div
+      class="flex flex-col items-center gap-5 rounded-[28px] bg-impact-dark px-6 py-12 text-center text-accent-ink md:gap-6 md:px-16 md:py-20"
+    >
+      {eyebrow && <TextBlock variant="label" class="!text-white/75">{eyebrow}</TextBlock>}
+      <TextBlock variant="statement" weight="regular" class="text-balance">
+        <slot />
+      </TextBlock>
+      {hasDetails && (
+        <div class="mt-4 w-full md:mt-6">
+          <slot name="details" />
+        </div>
+      )}
+    </div>
+  </section>
+</FadeIn>

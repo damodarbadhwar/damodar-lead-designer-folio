@@ -1,21 +1,81 @@
 ---
 /**
  * Case study — Modernizing Card Design Studio.
- * Follows the exact layout container model, spacing rhythm, and components
- * from smart-start-banking.astro.
+ *
+ * Built on the case study system (src/components/case-study), DM Sans only,
+ * sizes 60 / 40 / 20 / 12 (see TextBlock.astro):
+ *   - <CaseHero>: full-screen image, project title on top
+ *   - <Facts> → <ImpactCards> right after the hero
+ *   - <Section label title>: label = the original section heading,
+ *     full-width (end to end) on the 1440 container, fluid spacing tokens
+ *   - <Highlight> for the one statement the reader must not miss
  */
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import Nav from "../../components/Nav.astro";
 import FadeIn from "../../components/FadeIn.astro";
 import SiteFooter from "../../components/SiteFooter.astro";
 import TextBlock from "../../components/TextBlock.astro";
-import MetaData from "../../components/MetaData.astro";
+import Section from "../../components/case-study/Section.astro";
+import ImpactCards from "../../components/case-study/ImpactCards.astro";
+import Highlight from "../../components/case-study/Highlight.astro";
+import CaseHero from "../../components/case-study/CaseHero.astro";
+import BackToTop from "../../components/BackToTop.astro";
+import Facts from "../../components/case-study/Facts.astro";
+import BeforeAfter from "../../components/case-study/BeforeAfter.astro";
+import NumberedItem from "../../components/NumberedItem.astro";
+import PullQuote from "../../components/case-study/PullQuote.astro";
+import SplitSection from "../../components/case-study/SplitSection.astro";
+import ProsCons, { type ProConItem } from "../../components/case-study/ProsCons.astro";
 
 // — Page meta —
-const summary = [
-  { label: "ROLE", value: "Lead designer" },
-  { label: "TIMELINE", value: "Jun 25 – Aug 25" }, // Update end month if needed
-  { label: "PLATFORM", value: "iOS & Android" },
+// Team structure + the longer value get wider columns (spans add up to 12).
+// Thales (internal note, from their "Card design personalisation services for issuers" page):
+// offers an embeddable Designer Tool (web/mobile) + APIs, AI-enhanced image checks plus specialist
+// reviewers against card-scheme rules and issuer brand guidelines (issuer keeps an approval workflow),
+// and fulfilment through Thales and partner personalisation centres. Mailing to cardholders isn't stated.
+const summary: { label: string; value: string; href?: string; span?: 2 | 3 | 4 | 6 }[] = [
+  { label: "ROLE", value: "Lead designer", span: 2 },
+  { label: "TEAM STRUCTURE", value: "Product Manager, Legal, and external development agency called Thales.", span: 4 },
+  { label: "TIMELINE", value: "Jun 25 – Aug 25", span: 2 }, // Update end month if needed
+  { label: "PLATFORM", value: "iOS & Android", span: 2 },
+  {
+    label: "LAUNCH",
+    value: "Oct 2026",
+    href: "https://newsroom.wf.com/news-releases/news-details/2026/Wells-Fargo-Brings-Debit-Card-Personalization-to-the-Mobile-App/default.aspx",
+    span: 2,
+  },
+];
+
+// — The problem: pain points —
+const painPoints = [
+  { label: "Late rejections", body: "feedback 2–3 days after submitting" },
+  { label: "No reason given", body: "users couldn't tell what to fix" },
+  { label: "Unclear rules", body: "customers believed almost everything gets rejected" },
+];
+
+// — Research: Legal's rejection reasons —
+const rejectionReasons = [
+  { reason: "Inappropriate image", percentage: "92.7%" },
+  { reason: "Poor quality image", percentage: "7.3%" },
+];
+
+// — Designing for rejection —
+const rejectionDesign = [
+  {
+    title: "Real-time image checks",
+    body: "Images are checked as soon as they're uploaded. If one doesn't meet the guidelines, users see why right away and get tips to fix it, instead of an email 2–3 days later.",
+  },
+  {
+    title: "Guidelines upfront",
+    body: "Three simple rules shown before upload: use only images you own or that are commercially licensed, no weapons, and no nudity or offensive content.",
+  },
+  {
+    title: "Print-safe preview",
+    body: "The preview shows exactly where the chip, logo and card details will sit, so there are no surprises when the card arrives.",
+  },
+  {
+    title: "No surprises after submitting",
+    body: "We tell users upfront that it's free, when to expect the card, and that add-on cardholders will also get a new card with a new expiry date.",
+  },
 ];
 
 // — Revamped user flow steps —
@@ -49,22 +109,40 @@ const currentThoughts = ["Unnecessary steps", "Unclear path", "Too many instruct
 const featureDiscovery = [
   { img: "/case-studies/card-design-studio/feature-discovery-app.jpeg", caption: "In-app" },
   { img: "/case-studies/card-design-studio/feature-discovery-email.jpeg", caption: "Email" },
+];
+
+// — Other touch points —
+const otherTouchPoints = [
   { img: "/case-studies/card-design-studio/feature-discovery-shipped.jpeg", caption: "Shipped email" },
+  { img: "/case-studies/card-design-studio/apple-wallet.png", caption: "Apple Wallet" },
 ];
 
 // — Card listing page explorations —
-const listingExplorations = [
+const listingExplorations: { img: string; caption: string; chosen?: boolean; prosCons: ProConItem[] }[] = [
   {
     img: "/case-studies/card-design-studio/listing-1.png",
     caption: "Text & tiles",
+    prosCons: [
+      { type: "pro", text: "Cards get more attention" },
+      { type: "con", text: "The screen doesn’t tell users what to do" },
+    ],
   },
   {
     img: "/case-studies/card-design-studio/listing-2.png",
     caption: "With some context",
+    prosCons: [
+      { type: "pro", text: "Gives context instantly" },
+      { type: "con", text: "Takes up too much space at the top" },
+    ],
   },
   {
     img: "/case-studies/card-design-studio/listing-3.png",
     caption: "With some fun",
+    chosen: true,
+    prosCons: [
+      { type: "pro", text: "Sets the context with an animation, without taking up space" },
+      { type: "con", text: "Card tiles are slightly less noticeable, but the image makes up for it" },
+    ],
   },
 ];
 
@@ -92,389 +170,350 @@ const journeySteps = [
   },
 ];
 
-// — Success metrics —
-const successMetrics = [
-  {
-    label: "Card personalization",
-    value: "1.4M cards",
-    note: "expected to be personalized on mobile within the first year",
-  },
-  {
-    label: "Annual interchange revenue lift",
-    value: "+$10.7M",
-    note: "in additional annual interchange revenue",
-  },
+// — Projected impact —
+const projectedImpact = [
+  { value: "~370K", note: "cards personalized on mobile in year one (~175K net new)" },
+  { value: "$1–2.5M", note: "incremental annual interchange revenue" },
+  { value: "80%+", note: "approval rate of the uploaded images" },
 ];
 ---
 
 <BaseLayout
   title="Modernizing Card Design Studio — Damodar Badhwar"
   description="Bringing Wells Fargo's card personalization experience to mobile for iOS and Android."
+  font="display"
 >
-  <!-- Top container: 24px above nav, then nav, then 56px gap before title -->
-  <div class="mx-auto w-full max-w-[1400px] px-4 pt-6 md:px-8">
-    <Nav />
-  </div>
-
   <article>
-    <!-- 1280px container for narrative & standard sections -->
-    <div class="mx-auto w-full max-w-[1280px]">
-      <!-- ─────────── Title (pb 56) ─────────── -->
+    <!-- ─────────── Hero: full-screen image, title on top ─────────── -->
+    <CaseHero
+      title="Modernizing Card Design Studio"
+      image="/case-studies/card-design-studio/hero.png"
+      alt="Modernizing Card Design Studio case study cover"
+    />
+
+    <!-- ─────────── Facts → impact ─────────── -->
+    <div class="cs-wrap flex flex-col gap-[var(--cs-space-hero)] pt-[var(--cs-space-hero)]">
+      <FadeIn><Facts items={summary} /></FadeIn>
       <FadeIn>
-        <header class="px-4 pt-14 pb-14 md:px-8">
-          <h1
-            class="block w-full font-serif font-medium text-ink-3 leading-[1.2] text-[32px] tracking-[-0.64px] md:text-[56px] md:tracking-[-1.12px]"
-          >
-            Modernizing Card Design Studio
-          </h1>
-        </header>
+        <ImpactCards
+          title="Projected impact"
+          items={projectedImpact}
+        >
+          <TextBlock variant="caption">
+            Based on ~360K customizations a year (public figures, 2017–2022), 60% of customers preferring mobile, 20% of them mobile-only, a 1.5× lift from in-app discovery, and 2–3 extra debit transactions a month per personalized card. Debit interchange caps are currently being revised, so the revenue estimate may change.
+          </TextBlock>
+        </ImpactCards>
       </FadeIn>
+    </div>
 
-      <!-- ─────────── Summary metadata (pb 56) ─────────── -->
-      <FadeIn delay={80}>
-        <section class="px-4 pb-14 md:px-8">
-          <div class="flex flex-wrap gap-x-8 gap-y-5 md:gap-x-16">
-            {summary.map((item) => (
-              <MetaData label={item.label} value={item.value} />
-            ))}
+    <!-- ─────────── About ─────────── -->
+    <Section eyebrow="About" title="Put your own photo on your card.">
+      <TextBlock slot="lede" variant="body">
+        Card Design Studio lets Wells Fargo customers personalize their debit and credit cards with their own photo or an image from the Wells Fargo library. It has been live on desktop since 2009.
+      </TextBlock>
+      <div class="cs-grid">
+        <video
+          src="/case-studies/card-design-studio/CDS-cover.webm"
+          class="col-span-12 block h-auto w-full self-start min-[900px]:col-span-4"
+          autoplay
+          loop
+          muted
+          playsinline
+          preload="metadata"
+          aria-label="Card Design Studio cover animation"
+        ></video>
+      </div>
+    </Section>
+
+    <!-- ─────────── The problem ─────────── -->
+    <Section title="The problem">
+      <TextBlock slot="lede" variant="body">
+        Card Design Studio was desktop-only, yet 60% of our customers prefer mobile for banking, and around 1 in 5 of them use mobile only. That group couldn't personalize their card at all.
+      </TextBlock>
+      <TextBlock slot="lede" variant="body">
+        For those who could, the experience broke down after submission. Images were reviewed manually, and rejections arrived 2–3 days later with a generic message and no reason.
+      </TextBlock>
+
+      <div class="flex flex-col gap-5">
+        <TextBlock variant="body" weight="bold" as="h3">Pain points</TextBlock>
+        <div class="cs-grid gap-y-4">
+          {painPoints.map((p) => (
+            <div class="col-span-12 flex flex-col gap-3 rounded-2xl bg-surface-2 p-6 min-[900px]:col-span-4 md:p-8">
+              <TextBlock variant="label" class="!text-ink-1">{p.label}</TextBlock>
+              <TextBlock variant="body">{p.body}</TextBlock>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <PullQuote cite="Customer on r/WellsFargoBank">I'm convinced only photos of random wall or sky can get through at this point.</PullQuote>
+    </Section>
+
+    <!-- ─────────── Research ─────────── -->
+    <Section title="Research">
+      <div class="flex flex-col gap-2">
+        <TextBlock variant="body" weight="bold" as="h3">Customer feedback</TextBlock>
+        <TextBlock variant="body">
+          I went through public forums like Reddit to see how customers talk about the feature. The same themes kept coming up: rejections with no reason, long waits, and people giving up and buying card stickers instead.
+        </TextBlock>
+      </div>
+      <div class="flex flex-col gap-2">
+        <TextBlock variant="body" weight="bold" as="h3">Legal</TextBlock>
+        <TextBlock variant="body">
+          I asked the Legal team to share the reasons images get rejected. They gave me the full list of rejection reasons, which became the basis for our real-time checks and upfront guidelines.
+        </TextBlock>
+        <!-- Rejection reasons: same table style as the Smart Start comparison table (16 / 14px table type) -->
+        <div class="cs-grid pt-4">
+          <table class="col-span-12 w-full border-separate border-spacing-0 overflow-hidden rounded-2xl border border-divider font-display text-[14px] leading-[1.5] text-ink-2 md:text-table min-[900px]:col-span-3">
+            <thead>
+              <tr class="bg-surface-2">
+                <th scope="col" class="px-3 py-3 text-left font-bold">Reason</th>
+                <th scope="col" class="px-3 py-3 text-right font-bold">Percentage</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rejectionReasons.map((r) => (
+                <tr>
+                  <td class="whitespace-nowrap border-t border-divider bg-white px-3 py-3">{r.reason}</td>
+                  <td class="border-t border-divider bg-white px-3 py-3 text-right tabular-nums">{r.percentage}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </Section>
+
+    <!-- ─────────── Designing for rejection ─────────── -->
+    <Section title="Designing for rejection">
+      <TextBlock slot="lede" variant="body">
+        The hardest part of personalizing a card isn't picking a photo. It's getting that photo approved. So we focused on making the rules clear before upload and the feedback instant after it.
+      </TextBlock>
+      <div class="cs-grid gap-y-8 md:gap-y-10">
+        {rejectionDesign.map((item, i) => (
+          <div class="col-span-12 min-[900px]:col-span-6">
+            <NumberedItem n={i + 1} title={item.title}>{item.body}</NumberedItem>
           </div>
-        </section>
-      </FadeIn>
+        ))}
+      </div>
+    </Section>
 
-      <!-- ─────────── Hero image (pb 56) ─────────── -->
-      <FadeIn delay={120}>
-        <section class="px-4 pb-14 md:px-8">
-          <div class="overflow-hidden rounded-2xl bg-grey-200 aspect-[1160/434]">
+    <!-- ─────────── Previous experience ─────────── -->
+    <Section eyebrow="Previous experience" title="Eleven screens to change how a card looks.">
+      <!-- 4 across; the last row holds 3 frames, then the thoughts in column 4.
+           Captions share a row (subgrid), so screens always top-align even when a caption wraps. -->
+      <div class="grid grid-cols-2 items-start gap-x-4 gap-y-3 md:grid-cols-4 md:gap-x-[var(--cs-col-gap)]">
+        {previousExperience.map((item) => (
+          <div class="row-span-2 grid grid-rows-subgrid justify-items-center items-start">
+            <TextBlock variant="caption" class="text-center">{item.caption}</TextBlock>
             <img
-              src="/case-studies/card-design-studio/hero.png"
-              alt="Modernizing Card Design Studio case study cover"
-              class="h-full w-full object-cover"
-              loading="eager"
+              src={item.img}
+              alt={item.caption}
+              class="mb-6 block h-auto w-full object-contain"
+              loading="lazy"
             />
           </div>
-        </section>
-      </FadeIn>
+        ))}
 
-      <!-- ─────────── About (pb 36: half the usual gap to the cover animation) ─────────── -->
-      <FadeIn>
-        <section class="px-4 pb-[36px] md:px-8">
-          <div class="flex flex-col gap-3 md:flex-row md:gap-8 md:items-start">
-            <div class="md:w-[280px] md:shrink-0">
-              <TextBlock variant="section-title">About</TextBlock>
-            </div>
-            <div class="md:flex-1 flex flex-col gap-6">
-              <TextBlock variant="body-lg">
-                A feature that lets users personalize the look of their debit and credit cards. Users can upload their own photo or pick one from the Wells Fargo library. This feature has been live since 2013.
-              </TextBlock>
-            </div>
+        <!-- Thoughts card: dark impact-card style, square on desktop, top-aligned with the screens -->
+        <div class="col-span-2 row-span-2 grid grid-rows-subgrid md:col-span-1">
+          <span aria-hidden="true" class="hidden md:block"></span>
+          <div class="flex w-full flex-col gap-3 self-start rounded-[28px] bg-impact-dark p-6 text-white md:aspect-square md:p-9">
+            <TextBlock variant="body" weight="bold" class="!text-white">Thoughts on the current design</TextBlock>
+            <TextBlock variant="body" as="ul" class="flex flex-col gap-1 !text-white/75">
+              {currentThoughts.map((t) => <li>{t}</li>)}
+            </TextBlock>
           </div>
-        </section>
-      </FadeIn>
+        </div>
+      </div>
+    </Section>
 
-      <!-- ─────────── Cover animation: one frame wide (same 280px spacer + 3-column grid as Prototype / Feature discovery) ─────────── -->
-      <FadeIn>
-        <section class="px-4 pb-[72px] md:px-8">
-          <div class="flex flex-col gap-6 md:flex-row md:gap-8 md:items-start">
-            <div class="hidden md:block md:w-[280px] md:shrink-0" aria-hidden="true"></div>
-            <div class="md:flex-1 grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-8">
-              <video
-                src="/case-studies/card-design-studio/CDS-cover.webm"
-                class="col-span-2 block h-auto w-full self-start md:col-span-1"
-                autoplay
-                loop
-                muted
-                playsinline
-                preload="metadata"
-                aria-label="Card Design Studio cover animation"
-              ></video>
-            </div>
-          </div>
-        </section>
-      </FadeIn>
+    <!-- ─────────── How might we... (highlight) ─────────── -->
+    <Highlight>
+      How might we bring card personalization to mobile while keeping the flow simple and delightful?
+      <div slot="details" class="flex flex-col items-center gap-4">
+        <TextBlock variant="label" class="!text-white/75">Revamped user flow</TextBlock>
+        <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+          {revampedFlow.map((step, idx) => (
+            <>
+              <span
+                class:list={[
+                  "inline-flex items-center justify-center bg-white/15 px-5 py-2.5",
+                  step.isTerminal ? "rounded-full" : "rounded-lg",
+                ]}
+              >
+                <TextBlock variant="caption" weight="bold" as="span" class="!text-white">{step.label}</TextBlock>
+              </span>
 
-      <!-- ─────────── What's the problem (pb 72) ─────────── -->
-      <FadeIn>
-        <section class="px-4 pb-[72px] md:px-8">
-          <div class="flex flex-col gap-3 md:flex-row md:gap-8 md:items-start">
-            <div class="md:w-[280px] md:shrink-0">
-              <TextBlock variant="section-title">What’s the problem</TextBlock>
-            </div>
-            <div class="md:flex-1">
-              <TextBlock variant="body-lg">
-                Card Design Studio was only available on desktop, but more than 60% of users prefer to use mobile for banking with Wells Fargo.
-              </TextBlock>
-            </div>
-          </div>
-        </section>
-      </FadeIn>
-
-      <!-- ─────────── Previous experience (pb 72) ─────────── -->
-      <FadeIn>
-        <section class="px-4 pb-[72px] md:px-8">
-          <div class="flex flex-col gap-10">
-            <TextBlock variant="section-title" as="h3">Previous experience</TextBlock>
-
-            <!-- 4 across; the last row holds 3 frames, then the thoughts in column 4 -->
-            <div class="grid grid-cols-2 items-start gap-4 md:grid-cols-4 md:gap-6">
-              {previousExperience.map((item) => (
-                <div class="flex flex-col items-center gap-3">
-                  <p class="text-[12px] font-medium leading-[1.5] text-[#5a5a5a] text-center">
-                    {item.caption}
-                  </p>
-                  <img
-                    src={item.img}
-                    alt={item.caption}
-                    class="block h-auto w-full object-contain"
-                    loading="lazy"
+              {idx < revampedFlow.length - 1 && (
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 14 14"
+                  fill="none"
+                  aria-hidden="true"
+                  class="text-white/60 shrink-0"
+                >
+                  <path
+                    d="M2.5 7H11.5M11.5 7L8 3.5M11.5 7L8 10.5"
+                    stroke="currentColor"
+                    stroke-width="1.25"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
                   />
-                </div>
-              ))}
+                </svg>
+              )}
+            </>
+          ))}
+        </div>
+      </div>
+    </Highlight>
 
-              <div class="col-span-2 flex flex-col gap-3 md:col-span-1">
-                <TextBlock variant="body-lg">Thoughts on the current design</TextBlock>
-                <ul class="flex flex-col gap-1 text-[16px] leading-[1.5] text-[#5a5a5a]">
-                  {currentThoughts.map((t) => <li>{t}</li>)}
-                </ul>
-              </div>
+    <!-- ─────────── Card listing page (title left, screens right) ─────────── -->
+    <SplitSection title="Card listing page">
+      <div class="grid grid-cols-1 gap-12 md:grid-cols-3 md:gap-[var(--cs-col-gap)]">
+        {listingExplorations.map((exp) => (
+          <div class="flex flex-col gap-5">
+            <img
+              src={exp.img}
+              alt={exp.caption}
+              class="mx-auto block h-auto w-full max-w-[280px] object-contain md:max-w-none"
+              loading="lazy"
+            />
+            <!-- Fixed row height so the "Chosen" pill doesn't push this column's list lower -->
+            <div class="flex h-[26px] items-center justify-center gap-2">
+              <TextBlock variant="label" as="span" class="!text-ink-1">{exp.caption}</TextBlock>
+              {exp.chosen && (
+                <span class="inline-flex h-[26px] items-center rounded-full bg-impact-dark px-2.5">
+                  <TextBlock variant="label" as="span" class="!text-white">Chosen</TextBlock>
+                </span>
+              )}
             </div>
+            <ProsCons items={exp.prosCons} />
           </div>
-        </section>
-      </FadeIn>
+        ))}
+      </div>
+    </SplitSection>
 
-      <!-- ─────────── How might we... (pb 72) ─────────── -->
-      <FadeIn>
-        <section class="px-4 pb-[72px] md:px-8">
-          <div class="rounded-2xl bg-[#F3F4F9] p-4 md:p-7 flex flex-col gap-6">
-            <div class="flex flex-col gap-2">
-              <TextBlock variant="section-title" as="h3">How might we...</TextBlock>
-              <TextBlock variant="body-lg">
-                How might we bring card personalization to mobile while keeping the flow simple and delightful?
-              </TextBlock>
-            </div>
+    <!-- ─────────── Prototype ─────────── -->
+    <SplitSection title="Prototype">
+      <div class="grid grid-cols-1 gap-12 md:grid-cols-3 md:gap-[var(--cs-col-gap)]">
+        <video
+          src="/case-studies/card-design-studio/CDS-full-flow.webm"
+          class="mx-auto block h-auto w-full max-w-[320px] self-start md:max-w-none"
+          autoplay
+          loop
+          muted
+          playsinline
+          preload="metadata"
+          aria-label="Card Design Studio prototype, full flow from entry to success"
+        ></video>
+        <!-- Interactive prototype, self-hosted from public/case-studies/card-design-studio/prototype.
+             Shown beside the recording for comparison. -->
+        <div class="mx-auto w-full max-w-[320px] self-start rounded-[44px] bg-[#0b0b0c] p-[8px] md:max-w-none">
+          <iframe
+            src="/case-studies/card-design-studio/prototype/index.html"
+            title="Card Design Studio interactive prototype"
+            class="block aspect-[390/844] w-full rounded-[36px] border-0 bg-white"
+            loading="lazy"
+          ></iframe>
+        </div>
+      </div>
+    </SplitSection>
 
-            <div class="flex flex-col gap-3">
-              <p class="text-[14px] font-medium text-[#111111]">
-                Revamped user flow
-              </p>
-
-              <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
-                {revampedFlow.map((step, idx) => (
-                  <>
-                    <span
-                      class:list={[
-                        "inline-flex items-center justify-center bg-[#C6D4FF] px-5 py-2.5 text-[13px] font-normal text-[#1E2433]",
-                        step.isTerminal ? "rounded-full" : "rounded-lg",
-                      ]}
-                    >
-                      {step.label}
-                    </span>
-
-                    {idx < revampedFlow.length - 1 && (
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 14 14"
-                        fill="none"
-                        aria-hidden="true"
-                        class="text-[#9CA3AF] shrink-0"
-                      >
-                        <path
-                          d="M2.5 7H11.5M11.5 7L8 3.5M11.5 7L8 10.5"
-                          stroke="currentColor"
-                          stroke-width="1.25"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                        />
-                      </svg>
-                    )}
-                  </>
-                ))}
-              </div>
-            </div>
+    <!-- ─────────── Feature discovery ─────────── -->
+    <SplitSection title="Feature discovery">
+      <div class="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-[var(--cs-col-gap)]">
+        {featureDiscovery.map((item) => (
+          <div class="flex flex-col items-center gap-3">
+            <img
+              src={item.img}
+              alt={`Feature discovery: ${item.caption}`}
+              class="block h-auto w-full object-contain"
+              loading="lazy"
+            />
+            <TextBlock variant="caption" class="text-center">{item.caption}</TextBlock>
           </div>
-        </section>
-      </FadeIn>
+        ))}
+      </div>
+    </SplitSection>
 
-      <!-- ─────────── Card listing page explorations (pb 72) ─────────── -->
-      <FadeIn>
-        <section class="px-4 pb-[72px] md:px-8">
-          <div class="flex flex-col gap-6 md:flex-row md:gap-8 md:items-start">
-            <div class="md:w-[280px] md:shrink-0">
-              <TextBlock variant="section-title" as="h3">
-                Card listing page explorations
-              </TextBlock>
-            </div>
-
-            <div class="md:flex-1 grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-8">
-              {listingExplorations.map((exp) => (
-                <div class="flex flex-col items-center gap-3">
-                  <img
-                    src={exp.img}
-                    alt={exp.caption}
-                    class="block h-auto w-full object-contain"
-                    loading="lazy"
-                  />
-                  <p class="text-[12px] leading-[1.5] text-[#5a5a5a] text-center">
-                    {exp.caption}
-                  </p>
-                </div>
-              ))}
-            </div>
+    <!-- ─────────── Other touch points ─────────── -->
+    <SplitSection title="Other touch points">
+      <div class="grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-[var(--cs-col-gap)]">
+        {otherTouchPoints.map((item) => (
+          <div class="flex flex-col items-center gap-3">
+            <img
+              src={item.img}
+              alt={item.caption}
+              class="block h-auto w-full object-contain"
+              loading="lazy"
+            />
+            <TextBlock variant="caption" class="text-center">{item.caption}</TextBlock>
           </div>
-        </section>
-      </FadeIn>
-    </div>
+        ))}
+      </div>
+    </SplitSection>
 
-    <!-- Prototype: same 280px label + 3-column frame grid as the listing explorations; video fills the first frame, the other two are left empty -->
-    <div class="mx-auto w-full max-w-[1280px]">
-      <!-- ─────────── Prototype (pb 72) ─────────── -->
-      <FadeIn>
-        <section class="px-4 pb-[72px] md:px-8">
-          <div class="flex flex-col gap-6 md:flex-row md:gap-8 md:items-start">
-            <div class="md:w-[280px] md:shrink-0">
-              <TextBlock variant="section-title" as="h3">Prototype</TextBlock>
-            </div>
-
-            <div class="md:flex-1 grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-8">
-              <video
-                src="/case-studies/card-design-studio/CDS-full-flow.webm"
-                class="col-span-2 block h-auto w-full self-start md:col-span-1"
-                autoplay
-                loop
-                muted
-                playsinline
-                preload="metadata"
-                aria-label="Card Design Studio prototype, full flow from entry to success"
-              ></video>
-            </div>
+    <!-- ─────────── End-to-end journey ─────────── -->
+    <Section eyebrow="End-to-end journey" title="Entry to success in five steps.">
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-[var(--cs-col-gap)]">
+        {journeySteps.map((step) => (
+          <div class="flex flex-col items-center gap-3">
+            <img
+              src={step.img}
+              alt={step.label}
+              class="block h-auto w-full object-contain"
+              loading="lazy"
+            />
+            <TextBlock variant="caption" class="text-center">{step.label}</TextBlock>
           </div>
-        </section>
-      </FadeIn>
-    </div>
+        ))}
+      </div>
+    </Section>
 
-    <!-- Feature discovery: same 280px label + 3-column frame grid as Prototype -->
-    <div class="mx-auto w-full max-w-[1280px]">
-      <!-- ─────────── Feature discovery (pb 72) ─────────── -->
-      <FadeIn>
-        <section class="px-4 pb-[72px] md:px-8">
-          <div class="flex flex-col gap-6 md:flex-row md:gap-8 md:items-start">
-            <div class="md:w-[280px] md:shrink-0">
-              <TextBlock variant="section-title" as="h3">Feature discovery</TextBlock>
-            </div>
-
-            <div class="md:flex-1 grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-8">
-              {featureDiscovery.map((item) => (
-                <div class="flex flex-col items-center gap-3">
-                  <img
-                    src={item.img}
-                    alt={`Feature discovery: ${item.caption}`}
-                    class="block h-auto w-full object-contain"
-                    loading="lazy"
-                  />
-                  <p class="text-[12px] leading-[1.5] text-[#5a5a5a] text-center">
-                    {item.caption}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      </FadeIn>
-    </div>
-
-    <!-- Same 1280px container for End-to-end journey -->
-    <div class="mx-auto w-full max-w-[1280px]">
-      <!-- ─────────── End-to-end journey (pb 72) ─────────── -->
-      <FadeIn>
-        <section class="px-4 pb-[72px] md:px-8">
-          <div class="flex flex-col gap-10">
-            <TextBlock variant="section-title" as="h3">End-to-end journey</TextBlock>
-
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-6">
-              {journeySteps.map((step) => (
-                <div class="flex flex-col items-center gap-3">
-                  <img
-                    src={step.img}
-                    alt={step.label}
-                    class="block h-auto w-full object-contain"
-                    loading="lazy"
-                  />
-                  <p class="text-[12px] font-medium leading-[1.5] text-[#5a5a5a] text-center">
-                    {step.label}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      </FadeIn>
-    </div>
-
-    <!-- Back to 1280px — Success metrics -->
-    <div class="mx-auto w-full max-w-[1280px]">
-      <!-- ─────────── Success metrics (pb 72) ─────────── -->
-      <FadeIn>
-        <section class="px-4 pb-[72px] md:px-8">
-          <div class="flex flex-col gap-6 md:flex-row md:gap-8 md:items-start">
-            <div class="md:w-[280px] md:shrink-0">
-              <TextBlock variant="section-title">What success looks like</TextBlock>
-            </div>
-            <div class="md:flex-1 grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-              {successMetrics.map((m) => (
-                <div class="rounded-xl bg-surface-2 p-6 flex flex-col gap-2">
-                  <TextBlock variant="caption">{m.label}</TextBlock>
-                  <TextBlock variant="stat-value">{m.value}</TextBlock>
-                  <TextBlock variant="body">{m.note}</TextBlock>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      </FadeIn>
-    </div>
-
-    <!-- ─────────── End of project (py 40, full edge-to-edge, no rounded corners) ─────────── -->
+    <!-- ─────────── End of project (full edge-to-edge) ─────────── -->
     <FadeIn>
-      <section class="w-full bg-surface-2 flex items-center justify-center gap-6 py-10">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="M8 0L9.5 6.5L16 8L9.5 9.5L8 16L6.5 9.5L0 8L6.5 6.5L8 0Z" fill="#454545"/>
-        </svg>
-        <TextBlock variant="section-title">Thank you</TextBlock>
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="M8 0L9.5 6.5L16 8L9.5 9.5L8 16L6.5 9.5L0 8L6.5 6.5L8 0Z" fill="#454545"/>
-        </svg>
-      </section>
+      <div class="pt-[var(--cs-space-chapter)]">
+        <section class="w-full bg-surface-2 flex items-center justify-center gap-6 py-10">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 0L9.5 6.5L16 8L9.5 9.5L8 16L6.5 9.5L0 8L6.5 6.5L8 0Z" fill="#454545"/>
+          </svg>
+          <TextBlock variant="body" weight="bold">Thank you</TextBlock>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 0L9.5 6.5L16 8L9.5 9.5L8 16L6.5 9.5L0 8L6.5 6.5L8 0Z" fill="#454545"/>
+          </svg>
+        </section>
+      </div>
     </FadeIn>
 
-    <!-- Back to 1280 — Next read -->
-    <div class="mx-auto w-full max-w-[1280px]">
-      <!-- ─────────── Next read (py 72) ─────────── -->
-      <FadeIn>
-        <section class="px-4 pt-[72px] pb-[72px] md:px-8 flex flex-col gap-10">
-          <TextBlock variant="section-title">Next read</TextBlock>
-          <a
-            href="/work/smart-start-banking"
-            class="rounded-2xl bg-surface-2 border border-divider overflow-hidden flex flex-col md:flex-row md:items-center gap-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(0,0,0,0.06)]"
-          >
-            <div class="bg-grey-200 w-full md:w-[300px] md:shrink-0 aspect-[300/187] overflow-hidden">
-              <img src="/projects/smart-start-banking.jpg" alt="Smart Start Banking" class="h-full w-full object-cover" loading="lazy" />
+    <!-- ─────────── Next read ─────────── -->
+    <FadeIn>
+      <section class="cs-wrap pt-[var(--cs-space-block)] pb-[var(--cs-space-chapter)] flex flex-col gap-5">
+        <TextBlock variant="label">Next read</TextBlock>
+        <a
+          href="/work/smart-start-banking"
+          class="rounded-[28px] bg-surface-2 border border-divider overflow-hidden flex flex-col md:flex-row md:items-stretch gap-4 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(0,0,0,0.06)]"
+        >
+          <div class="bg-grey-200 w-full md:w-[300px] md:shrink-0 aspect-[300/187] md:aspect-auto md:min-h-[187px] overflow-hidden">
+            <img src="/projects/smart-start-banking.jpg" alt="Smart Start Banking" class="h-full w-full object-cover" loading="lazy" />
+          </div>
+          <div class="flex flex-col gap-2 px-6 pb-6 md:py-6 md:pr-6">
+            <TextBlock variant="body" weight="bold" as="h3">Smart Start Banking</TextBlock>
+            <TextBlock variant="body">
+              A bank account for kids ages 6-17. An opportunity to serve ~6 million kids, building a pipeline of future primary banking customers.
+            </TextBlock>
+            <div class="pt-6">
+              <span class="inline-flex items-center gap-2 rounded-lg bg-ink-1 px-3 py-2.5">
+                <TextBlock variant="caption" weight="bold" as="span" class="!text-white">View case-study</TextBlock>
+              </span>
             </div>
-            <div class="flex flex-col gap-1 px-6 pb-6 md:py-6 md:pr-6">
-              <TextBlock variant="body-semibold" as="h3">Smart Start Banking</TextBlock>
-              <TextBlock variant="body">
-                A bank account for kids ages 6-17. An opportunity to serve ~6 million kids, building a pipeline of future primary banking customers.
-              </TextBlock>
-              <div class="pt-6">
-                <span class="inline-flex items-center gap-2 rounded-lg bg-ink-1 px-3 py-2.5 text-[14px] font-medium leading-4 text-white">
-                  View case-study
-                </span>
-              </div>
-            </div>
-          </a>
-        </section>
-      </FadeIn>
-    </div>
+          </div>
+        </a>
+      </section>
+    </FadeIn>
   </article>
 
   <SiteFooter variant="case-study" />
+  <BackToTop />
 </BaseLayout>
