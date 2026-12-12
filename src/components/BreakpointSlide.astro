@@ -2,10 +2,10 @@
 // One slide of the Breakpoint studio strip, rebuilt in HTML from the Claude Design artboards.
 // Layout (padding, gaps, video, diagram) is sized in design pixels via --u (= 1 design px), so it
 // scales with its tile. Text uses the site's type styles (DM Sans: 12px uppercase label,
-// 28px bold title, 14 / 20px body), so the slides read like the rest of the page.
+// 28px bold title, 16 / 20px body), so the slides read like the rest of the page.
 interface Props {
   slide: {
-    width: number; // slide width in design px (500 for text slides, 797 for the video slide)
+    width: number; // slide width in design px (625 for text slides, 797 for the video slide)
     offset: number; // x offset into the shared red-glow background that runs across all slides
     label?: string;
     title?: string; // big bold heading
@@ -18,7 +18,7 @@ interface Props {
 const { slide } = Astro.props;
 
 // Glow blobs: [x, y, rx, ry], drawn for the original 2710-wide strip and stretched to BG_W.
-const BG_W = 3297; // sum of all slide widths
+const BG_W = 3922; // sum of all slide widths
 const sx = BG_W / 2710;
 const blobs = [
   [422, 640, 440, 560],
@@ -56,7 +56,7 @@ const tiles = [
 <div class="absolute inset-0 overflow-hidden text-white" style={rootStyle}>
   <div
     class={`flex flex-col ${slide.centerTitle ? "items-center text-center" : "items-start text-left"}`}
-    style={`padding: ${px(slide.centerTitle ? 56 : 44)} ${px(28)} 0; gap: ${px(14)}`}
+    style={`padding: ${px(slide.centerTitle ? 56 : 44)} 24px 0; gap: ${px(14)}`}
   >
     {slide.label && (
       <p class="m-0 w-full font-normal uppercase text-[12px] leading-[1.3] tracking-[0.2em] text-[#CFE6FF]">{slide.label}</p>
@@ -65,7 +65,7 @@ const tiles = [
       <h4 class="m-0 w-full font-bold text-[28px] leading-[1.15] tracking-[-0.02em]">{slide.title}</h4>
     )}
     {slide.body && (
-      <p class="m-0 w-full font-normal text-white text-[14px] leading-[1.6] md:text-[20px] md:leading-[1.5]" set:html={slide.body} />
+      <p class="m-0 w-full font-normal text-white text-[16px] leading-[1.6] md:text-[20px] md:leading-[1.5]" set:html={slide.body} />
     )}
     {slide.diagram && (
       <div class="flex w-full items-start justify-start" style={`gap: ${px(10)}; margin-top: ${px(16)}`} role="img" aria-label="Figma skill, then Figma plugin">
@@ -73,14 +73,14 @@ const tiles = [
           <div class="flex items-center justify-center" style={`width: ${px(84)}; height: ${px(84)}; border-radius: ${px(26)}; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.32)`}>
             <svg aria-hidden="true" viewBox="0 0 256 256" fill="#FFFFFF" style={`width: ${px(42)}; height: ${px(42)}`}><path d={tiles[0].icon}></path></svg>
           </div>
-          <span class="text-center text-white text-[14px] leading-[1.4] md:text-[16px]">{tiles[0].name}</span>
+          <span class="text-center text-white text-[16px] leading-[1.4]">{tiles[0].name}</span>
         </div>
         <svg aria-hidden="true" viewBox="0 0 256 256" fill="#CFE6FF" style={`width: ${px(26)}; height: ${px(26)}; margin-top: ${px(29)}; flex: 0 0 auto`}><path d={arrow}></path></svg>
         <div class="flex flex-col items-center" style={`gap: ${px(24)}`}>
           <div class="flex items-center justify-center" style={`width: ${px(84)}; height: ${px(84)}; border-radius: ${px(26)}; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.32)`}>
             <svg aria-hidden="true" viewBox="0 0 256 256" fill="#FFFFFF" style={`width: ${px(42)}; height: ${px(42)}`}><path d={tiles[1].icon}></path></svg>
           </div>
-          <span class="text-center text-white text-[14px] leading-[1.4] md:text-[16px]">{tiles[1].name}</span>
+          <span class="text-center text-white text-[16px] leading-[1.4]">{tiles[1].name}</span>
         </div>
       </div>
     )}

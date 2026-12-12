@@ -63,43 +63,43 @@ const writings = [
 
 // Breakpoint studio strip below Proud projects.
 // Every slide is rebuilt in HTML from the Claude Design artboards (see BreakpointSlide.astro).
-// `width` is the slide width in design px (every tile shares one height). Text slides are 500 wide,
-// stretched from the 422 artboards so the site's 20px body text fits.
+// `width` is the slide width in design px (every tile shares one height). Text slides are 625 wide,
+// stretched from the 422 artboards so the site's 20px body text fits comfortably.
 // `offset` is where the slide sits in the shared red-glow background that runs across the strip.
 // Every slide shares the video slide's height (201 + 689 video + 54).
 const slideHeight = 944;
 const breakpointStudio = [
   {
-    width: 500, offset: 0,
+    width: 625, offset: 0,
     label: "Background",
     body: "As part of hand-off, designers are expected to create 7 breakpoints for every mobile screen. Until early 2026, I did all of it by hand.<br><br>Then Figma agents became capable of handling this, and I only needed to review and tweak the results.<br><br>But once Figma monetized its agentic features, every run cost a lot of credits.",
   },
   {
-    width: 500, offset: 500,
+    width: 625, offset: 625,
     label: "Pivot",
     body: "I reached out to an AI specialist, with the goal of making the skill more efficient.<br><br>That's where I learned a Figma plugin could do the same job without burning credits.<br><br>Several iterations later, the plugin was giving me accurate results too.",
     diagram: true,
   },
   {
-    width: 797, offset: 1000, // video is 689 wide; slide is sized to hold it
+    width: 797, offset: 1250, // video is 689 wide; slide is sized to hold it
     title: "See it in action",
     centerTitle: true,
     video: "/breakpoint-studio/bp-plugin-demo.webm",
   },
   {
-    width: 500, offset: 1797,
+    width: 625, offset: 2047,
     label: "Impact",
     title: "Hand-off ready in 1 day instead of 3 days",
     body: "A 10-screen flow across all seven breakpoints used to take 3 days. With the plugin, it takes about a day including tweaks.<br>All of the goodness with 0 credits.",
   },
   {
-    width: 500, offset: 2297,
+    width: 625, offset: 2672,
     label: "Future",
     title: "Scaling across teams",
     body: "Demoed to three pods; now measuring productivity and satisfaction.",
   },
   {
-    width: 500, offset: 2797,
+    width: 625, offset: 3297,
     label: "Limitations",
     body: "The plugin works with references.<br>A completely new layout means training it again, which costs credits.<br><br>Designs still need about 10% manual tweaking before hand-off.",
   },
@@ -151,7 +151,7 @@ const breakpointStudio = [
         <div class="-mx-6 flex items-start snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto px-6">
           {breakpointStudio.map((item) => (
             <div
-              class="relative shrink-0 snap-start overflow-hidden rounded-xl bg-[#002A92] [--th:min(148vw,558px)] md:rounded-2xl md:[--th:516px]"
+              class="relative shrink-0 snap-start overflow-hidden rounded-xl bg-[#002A92] [--th:min(110vw,440px)] md:rounded-2xl md:[--th:516px]"
               style={`aspect-ratio: ${item.width} / ${slideHeight}; height: calc(var(--th) * ${slideHeight / 844}); container-type: inline-size`}
             >
               <BreakpointSlide slide={item} />

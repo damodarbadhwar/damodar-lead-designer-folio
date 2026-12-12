@@ -47,26 +47,47 @@ const summary: { label: string; value: string; href?: string; span?: 2 | 3 | 4 |
 
 // — The problem: pain points —
 const painPoints = [
-  { label: "Late rejections", body: "feedback 2–3 days after submitting" },
-  { label: "No reason given", body: "users couldn't tell what to fix" },
-  { label: "Unclear rules", body: "customers believed almost everything gets rejected" },
+  { label: "Approval took time", body: "Feedback 2–3 days after submitting" },
+  { label: "A generic reason given", body: "Users couldn't tell what to fix." },
+  { label: "Guidelines are buried", body: "Users often miss reading the image guidelines" },
 ];
 
 // — Research: Legal's rejection reasons —
+// Group totals are Legal's figures. Sub-reason values are approximate, from Legal's review team.
 const rejectionReasons = [
-  { reason: "Inappropriate image", percentage: "92.7%" },
-  { reason: "Poor quality image", percentage: "7.3%" },
+  {
+    reason: "Inappropriate image",
+    percentage: "92.7%",
+    items: [
+      { reason: "Characters and artwork", percentage: "~24%" },
+      { reason: "Personal info and text", percentage: "~17%" },
+      { reason: "Offensive or sensitive content", percentage: "~13%" },
+      { reason: "Logos and brands", percentage: "~8%" },
+      { reason: "Famous people", percentage: "~8%" },
+      { reason: "Nudity or suggestive content", percentage: "~8%" },
+      { reason: "Weapons and violence", percentage: "~7%" },
+      { reason: "Money and other banks", percentage: "~7%" },
+    ],
+  },
+  {
+    reason: "Poor quality image",
+    percentage: "7.3%",
+    items: [
+      { reason: "Blurry, low resolution or too dark", percentage: "~4%" },
+      { reason: "Key parts hidden by the chip or logo", percentage: "~3%" },
+    ],
+  },
 ];
 
-// — Designing for rejection —
+// — Designing for image compliance —
 const rejectionDesign = [
-  {
-    title: "Real-time image checks",
-    body: "Images are checked as soon as they're uploaded. If one doesn't meet the guidelines, users see why right away and get tips to fix it, instead of an email 2–3 days later.",
-  },
   {
     title: "Guidelines upfront",
     body: "Three simple rules shown before upload: use only images you own or that are commercially licensed, no weapons, and no nudity or offensive content.",
+  },
+  {
+    title: "A reason with every rejection",
+    body: "Images are now reviewed within a day instead of 2–3 days. If one is rejected, users see a specific reason, like “The image contains artwork that may not be owned by you” or “Image does not meet the quality standards”, instead of a generic message.",
   },
   {
     title: "Print-safe preview",
@@ -174,7 +195,7 @@ const journeySteps = [
 const projectedImpact = [
   { value: "~370K", note: "cards personalized on mobile in year one (~175K net new)" },
   { value: "$1–2.5M", note: "incremental annual interchange revenue" },
-  { value: "80%+", note: "approval rate of the uploaded images. Current at 62%" },
+  { value: "70%+", note: "approval rate of the uploaded images. Current at 42%" },
 ];
 ---
 
@@ -207,23 +228,33 @@ const projectedImpact = [
     </div>
 
     <!-- ─────────── About ─────────── -->
-    <Section eyebrow="About" title="Put your own photo on your card.">
-      <TextBlock slot="lede" variant="body">
-        Card Design Studio lets Wells Fargo customers personalize their debit and credit cards with their own photo or an image from the Wells Fargo library. It has been live on desktop since 2009.
-      </TextBlock>
-      <div class="cs-grid">
-        <video
-          src="/case-studies/card-design-studio/CDS-cover.webm"
-          class="col-span-12 block h-auto w-full self-start min-[900px]:col-span-4"
-          autoplay
-          loop
-          muted
-          playsinline
-          preload="metadata"
-          aria-label="Card Design Studio cover animation"
-        ></video>
-      </div>
-    </Section>
+    <!-- Desktop: write-up on the left (9 of 12 columns, ~75%), cover animation on the right (3 columns, ~25%).
+         Mobile: the animation sits under the write-up. -->
+    <FadeIn>
+      <section class="cs-wrap pt-[var(--cs-space-chapter)]">
+        <div class="cs-grid gap-y-[var(--cs-space-block)]">
+          <div class="col-span-12 flex flex-col min-[900px]:col-span-9">
+            <header class="flex flex-col gap-5">
+              <TextBlock variant="label">About</TextBlock>
+              <TextBlock variant="section-title" as="h2">Put your own photo on your card.</TextBlock>
+            </header>
+            <TextBlock variant="body" class="mt-6 md:mt-8">
+              Card Design Studio lets Wells Fargo customers personalize their debit and credit cards with their own photo or an image from the Wells Fargo library. It has been live on desktop since 2009.
+            </TextBlock>
+          </div>
+          <video
+            src="/case-studies/card-design-studio/CDS-cover.webm"
+            class="col-span-12 mx-auto block h-auto w-full max-w-[320px] self-start min-[900px]:col-span-3 min-[900px]:max-w-none"
+            autoplay
+            loop
+            muted
+            playsinline
+            preload="metadata"
+            aria-label="Card Design Studio cover animation"
+          ></video>
+        </div>
+      </section>
+    </FadeIn>
 
     <!-- ─────────── The problem ─────────── -->
     <Section title="The problem">
@@ -231,7 +262,7 @@ const projectedImpact = [
         Card Design Studio was desktop-only, yet 60% of our customers prefer mobile for banking, and around 1 in 5 of them use mobile only. That group couldn't personalize their card at all.
       </TextBlock>
       <TextBlock slot="lede" variant="body">
-        For those who could, the experience broke down after submission. Images were reviewed manually, and rejections arrived 2–3 days later with a generic message and no reason.
+        For those who could, the experience broke down after submission. Images were reviewed manually, and rejections arrived 2–3 days later with a generic reason.
       </TextBlock>
 
       <div class="flex flex-col gap-5">
@@ -246,60 +277,11 @@ const projectedImpact = [
         </div>
       </div>
 
-      <PullQuote cite="Customer on r/WellsFargoBank">I'm convinced only photos of random wall or sky can get through at this point.</PullQuote>
-    </Section>
-
-    <!-- ─────────── Research ─────────── -->
-    <Section title="Research">
-      <div class="flex flex-col gap-2">
-        <TextBlock variant="body" weight="bold" as="h3">Customer feedback</TextBlock>
-        <TextBlock variant="body">
-          I went through public forums like Reddit to see how customers talk about the feature. The same themes kept coming up: rejections with no reason, long waits, and people giving up and buying card stickers instead.
-        </TextBlock>
-      </div>
-      <div class="flex flex-col gap-2">
-        <TextBlock variant="body" weight="bold" as="h3">Legal</TextBlock>
-        <TextBlock variant="body">
-          I asked the Legal team to share the reasons images get rejected. They gave me the full list of rejection reasons, which became the basis for our real-time checks and upfront guidelines.
-        </TextBlock>
-        <!-- Rejection reasons: same table style as the Smart Start comparison table (16 / 14px table type) -->
-        <div class="cs-grid pt-4">
-          <table class="col-span-12 w-full border-separate border-spacing-0 overflow-hidden rounded-2xl border border-divider font-display text-[14px] leading-[1.5] text-ink-2 md:text-table min-[900px]:col-span-3">
-            <thead>
-              <tr class="bg-surface-2">
-                <th scope="col" class="px-3 py-3 text-left font-bold">Reason</th>
-                <th scope="col" class="px-3 py-3 text-right font-bold">Percentage</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rejectionReasons.map((r) => (
-                <tr>
-                  <td class="whitespace-nowrap border-t border-divider bg-white px-3 py-3">{r.reason}</td>
-                  <td class="border-t border-divider bg-white px-3 py-3 text-right tabular-nums">{r.percentage}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </Section>
-
-    <!-- ─────────── Designing for rejection ─────────── -->
-    <Section title="Designing for rejection">
-      <TextBlock slot="lede" variant="body">
-        The hardest part of personalizing a card isn't picking a photo. It's getting that photo approved. So we focused on making the rules clear before upload and the feedback instant after it.
-      </TextBlock>
-      <div class="cs-grid gap-y-8 md:gap-y-10">
-        {rejectionDesign.map((item, i) => (
-          <div class="col-span-12 min-[900px]:col-span-6">
-            <NumberedItem n={i + 1} title={item.title}>{item.body}</NumberedItem>
-          </div>
-        ))}
-      </div>
+      <PullQuote cite="Customer on r/WellsFargoBank">The generic rejection gives me no insight as to what might have been flagged about my design. I don't know what would need to be changed for it to be accepted.</PullQuote>
     </Section>
 
     <!-- ─────────── Previous experience ─────────── -->
-    <Section eyebrow="Previous experience" title="Eleven screens to change how a card looks.">
+    <Section eyebrow="Previous experience" title="Ten steps to change how a card looks.">
       <!-- 4 across; the last row holds 3 frames, then the thoughts in column 4.
            Captions share a row (subgrid), so screens always top-align even when a caption wraps. -->
       <div class="grid grid-cols-2 items-start gap-x-4 gap-y-3 md:grid-cols-4 md:gap-x-[var(--cs-col-gap)]">
@@ -325,6 +307,70 @@ const projectedImpact = [
             </TextBlock>
           </div>
         </div>
+      </div>
+    </Section>
+
+    <!-- ─────────── Research ─────────── -->
+    <Section title="Research">
+      <div class="flex flex-col gap-2">
+        <TextBlock variant="body" weight="bold" as="h3">Customer feedback</TextBlock>
+        <TextBlock variant="body">
+          I went through public forums like Reddit to see how customers talk about the feature. The same themes kept coming up: rejections with a generic reason, long waits, and people giving up and buying card stickers instead.
+        </TextBlock>
+      </div>
+      <!-- Legal: text left (50%), rejection table right (50%) -->
+      <div class="grid grid-cols-1 gap-y-6 min-[900px]:grid-cols-2 min-[900px]:gap-x-[var(--cs-col-gap)]">
+        <div class="flex flex-col gap-2">
+          <TextBlock variant="body" weight="bold" as="h3">Legal</TextBlock>
+          <TextBlock variant="body">
+            I asked the Legal team to share the reasons images get rejected. They gave me the full list of rejection reasons, which became the basis for our upfront guidelines and the rejection reasons users now see.
+          </TextBlock>
+        </div>
+        <!-- Rejection reasons: same table style as the Smart Start comparison table (16 / 14px table type) -->
+        <div class="flex flex-col gap-3">
+          <table class="w-full border-separate border-spacing-0 overflow-hidden rounded-2xl border border-divider font-display text-[14px] leading-[1.5] text-ink-2 md:text-table">
+            <thead>
+              <tr class="bg-surface-2">
+                <th scope="col" class="px-3 py-3 text-left font-bold">Reason</th>
+                <th scope="col" class="px-3 py-3 text-right font-bold">Share of rejections</th>
+              </tr>
+            </thead>
+            {rejectionReasons.map((g) => (
+              <tbody>
+                <tr>
+                  <th scope="rowgroup" class="border-t border-divider bg-surface-2 px-3 py-3 text-left font-bold">{g.reason}</th>
+                  <td class="whitespace-nowrap border-t border-divider bg-surface-2 px-3 py-3 text-right font-bold tabular-nums">{g.percentage}</td>
+                </tr>
+                {g.items.map((r) => (
+                  <tr>
+                    <td class="border-t border-divider bg-white py-3 pl-6 pr-3">{r.reason}</td>
+                    <td class="whitespace-nowrap border-t border-divider bg-white px-3 py-3 text-right tabular-nums">{r.percentage}</td>
+                  </tr>
+                ))}
+              </tbody>
+            ))}
+          </table>
+        </div>
+      </div>
+    </Section>
+
+    <!-- ─────────── Designing for image compliance ─────────── -->
+    <Section title="Designing for image compliance">
+      <TextBlock slot="lede" variant="body">
+        The hardest part of personalizing a card isn't picking a photo. It's getting that photo approved. So we focused on making the rules clear before upload and the feedback specific after it.
+      </TextBlock>
+      <div class="cs-grid gap-y-8 md:gap-y-10">
+        {rejectionDesign.map((item, i) => (
+          <div class="col-span-12 min-[900px]:col-span-6">
+            <NumberedItem n={i + 1} title={item.title}>{item.body}</NumberedItem>
+          </div>
+        ))}
+      </div>
+      <div class="flex flex-col gap-2">
+        <TextBlock variant="body" weight="bold" as="h3">Trade-off</TextBlock>
+        <TextBlock variant="body">
+          Checking images in real time, as they're uploaded, was too expensive for launch. We chose review within a day instead, down from 2–3 days. Because nothing could be caught at upload, the guidelines before upload had to do more of the work, which is why we kept them to three clear rules. The cost: users still wait up to a day to find out if their image is rejected. Approval sits at 42% today, against our 70% target.
+        </TextBlock>
       </div>
     </Section>
 
@@ -382,10 +428,10 @@ const projectedImpact = [
             />
             <!-- Fixed row height so the "Chosen" pill doesn't push this column's list lower -->
             <div class="flex h-[26px] items-center justify-center gap-2">
-              <TextBlock variant="label" as="span" class="!text-ink-1">{exp.caption}</TextBlock>
+              <TextBlock variant="caption" as="span">{exp.caption}</TextBlock>
               {exp.chosen && (
                 <span class="inline-flex h-[26px] items-center rounded-full bg-impact-dark px-2.5">
-                  <TextBlock variant="label" as="span" class="!text-white">Chosen</TextBlock>
+                  <TextBlock variant="caption" as="span" class="!text-white">Chosen</TextBlock>
                 </span>
               )}
             </div>
@@ -398,18 +444,7 @@ const projectedImpact = [
     <!-- ─────────── Prototype ─────────── -->
     <SplitSection title="Prototype">
       <div class="grid grid-cols-1 gap-12 md:grid-cols-3 md:gap-[var(--cs-col-gap)]">
-        <video
-          src="/case-studies/card-design-studio/CDS-full-flow.webm"
-          class="mx-auto block h-auto w-full max-w-[320px] self-start md:max-w-none"
-          autoplay
-          loop
-          muted
-          playsinline
-          preload="metadata"
-          aria-label="Card Design Studio prototype, full flow from entry to success"
-        ></video>
-        <!-- Interactive prototype, self-hosted from public/case-studies/card-design-studio/prototype.
-             Shown beside the recording for comparison. -->
+        <!-- Interactive prototype, self-hosted from public/case-studies/card-design-studio/prototype. -->
         <div class="mx-auto w-full max-w-[320px] self-start rounded-[44px] bg-[#0b0b0c] p-[8px] md:max-w-none">
           <iframe
             src="/case-studies/card-design-studio/prototype/index.html"
@@ -472,6 +507,13 @@ const projectedImpact = [
       </div>
     </Section>
 
+    <!-- ─────────── Validation ─────────── -->
+    <Section title="Validation">
+      <TextBlock slot="lede" variant="body">
+        We didn't run usability tests on the flow. Picking, cropping and previewing a photo are familiar patterns, and the real risk was approval, not navigation. So we measured what mattered after launch: today 42% of uploaded images are approved, against our 70% target. Closing that gap is the next challenge.
+      </TextBlock>
+    </Section>
+
     <!-- ─────────── End of project (full edge-to-edge) ─────────── -->
     <FadeIn>
       <div class="pt-[var(--cs-space-chapter)]">
@@ -505,7 +547,7 @@ const projectedImpact = [
             </TextBlock>
             <div class="pt-6">
               <span class="inline-flex items-center gap-2 rounded-lg bg-ink-1 px-3 py-2.5">
-                <TextBlock variant="caption" weight="bold" as="span" class="!text-white">View case-study</TextBlock>
+                <span class="font-display text-[16px] font-bold leading-[1.5] text-white">View case-study</span>
               </span>
             </div>
           </div>
